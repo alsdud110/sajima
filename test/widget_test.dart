@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:sajima/app.dart';
+import 'package:sajima/data/models.dart';
+import 'package:sajima/data/providers.dart';
+import 'package:sajima/data/sample_repository.dart';
+import 'package:sajima/features/favorites/favorites_controller.dart';
+import 'package:sajima/features/onboarding/onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<ProviderContainer> _pump(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
+  tester.view.physicalSize = const Size(1170, 5000);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  appRouter.go('/');
+  SharedPreferences.setMockInitialValues(prefs);
+  final sp = await SharedPreferences.getInstance();
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(sp),
+      repositoryProvider.overrideWithValue(SampleRepository(latency: Duration.zero)),
+    ],
+  );
+  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const SajimaApp()));
+  await tester.pump();
+  addTearDown(container.dispose);
+  return container;
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('ko_KR'));
+
+  testWidgets('홈: 슬로건·검색창·카테고리·예시 배지·지역 설정 안내', (tester) async {
+    await _pump(tester);
+    expect(find.text('사지 말고,'), findsOneWidget); // 슬로건은 줄마다 따로 등장
+    expect(find.text('빌려'), findsOneWidget); // 형광펜 단어
+    expect(find.text('무엇을 빌릴까요'), findsOneWidget); // 검색창 예시어 첫 단어
+    expect(find.text('공구'), findsWidgets);
+    expect(find.text('농기계'), findsOneWidget);
+    expect(find.text('예시 데이터'), findsWidgets);
+    expect(find.text('어디 근처에서 빌릴까요'), findsOneWidget); // 위치 미설정
+    expect(find.text('홈'), findsOneWidget);
+    expect(find.text('지도'), findsOneWidget);
+    expect(find.text('찜'), findsOneWidget);
+    expect(find.text('설정'), findsOneWidget);
+  });
+
+  testWidgets('지역이 저장돼 있으면 주변 무료 대여가 보인다', (tester) async {
+    await _pump(tester, prefs: {
+      'origin.v1': '{"lat":37.5665,"lng":126.978,"label":"중구","source":"region","sido":"서울특별시","sigungu":"중구"}',
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('중구 주변 무료 대여'), findsOneWidget);
+    expect(find.text('무료'), findsWidgets);
+  });
+
+  testWidgets('검색: 드릴 → 동의어 안내와 결과', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text('드릴').first); // 자주 찾는 검색어
+    await tester.pumpAndSettle();
+    expect(find.textContaining('도 함께 찾았어요'), findsOneWidget);
+    expect(find.textContaining('드릴'), findsWidgets);
+  });
+
+  testWidgets('검색 결과 없음 상태', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text('무엇을 빌릴까요'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '플라밍고');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('‘플라밍고’에 맞는 물품이 없어요'), findsOneWidget);
+  });
+
+  testWidgets('상세: 대여 가능 여부는 기관 확인 필요, 찜하면 찜 목록에 저장', (tester) async {
+    final c = await _pump(tester);
+    final item = (await tester.runAsync(() => SampleRepository(latency: Duration.zero).search(const SearchRequest(limit: 1))))!.items.first;
+    appRouter.push('/item/${item.id}', extra: item);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('기관 확인 필요'), findsOneWidget);
+    expect(find.text('출처 공유누리(행정안전부)'), findsOneWidget);
+    expect(find.text('대여료'), findsOneWidget); // 대여 꼬리표
+    await tester.tap(find.byTooltip('찜하기'));
+    await tester.pump();
+    expect(c.read(favoritesProvider).map((e) => e.item.id), contains(item.id));
+    final sp = await SharedPreferences.getInstance();
+    expect(sp.getString('favorites.v1'), contains(item.id));
+    await tester.pump(const Duration(seconds: 3)); // 스낵바 닫힘
+  });
+
+  testWidgets('첫 실행이면 온보딩 3장 → 나중에 정하기로 홈', (tester) async {
+    OnboardingGate.done = false;
+    addTearDown(() => OnboardingGate.done = true);
+    await _pump(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('건너뛰기'), findsOneWidget);
+    await tester.tap(find.text('다음'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('기관에 확인해요'), findsOneWidget);
+    await tester.tap(find.text('다음'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('나중에 정할게요'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(OnboardingGate.done, isTrue);
+    final sp = await SharedPreferences.getInstance();
+    expect(sp.getBool(OnboardingGate.prefsKey), isTrue);
+    expect(find.text('사지 말고,'), findsOneWidget); // 홈 도착
+    await tester.pump(const Duration(seconds: 3)); // 스낵바 닫힘
+  });
+}
