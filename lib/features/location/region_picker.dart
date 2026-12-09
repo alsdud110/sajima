@@ -77,7 +77,19 @@ class _RegionPickerState extends ConsumerState<RegionPicker> {
         const SizedBox(height: Gap.s),
         Expanded(
           child: async.when(
-            loading: () => const ListSkeleton(count: 6),
+            // 실제 줄(지역 이름 … 건수 >)과 같은 모양
+            loading: () => ListView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: 12,
+              itemBuilder: (_, i) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Gap.page, vertical: Gap.l + Gap.xs),
+                child: Row(children: [
+                  Skeleton(width: 72.0 + (i * 37 % 5) * 16, height: 16),
+                  const Spacer(),
+                  const Skeleton(width: 48, height: 14),
+                ]),
+              ),
+            ),
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(regionsProvider)),
             data: (regions) {
               final usable = regions.where((r) => r.centerLat != null && r.centerLng != null).toList();

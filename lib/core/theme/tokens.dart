@@ -22,6 +22,7 @@ abstract final class AppColors {
   static const warn = Color(0xFFA34B17); // 흰 바탕 AA 대비
   static const warnSoft = Color(0xFFFBEEE4);
   static const danger = Color(0xFFC0392B);
+  static const heart = Color(0xFFD9442B); // 찜한 하트에만 (진한 인주색)
 
   // app-polish motion.dart / text_anim.dart 가 쓰는 이름
   static const ink = text;

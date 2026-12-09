@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "kr.sajima.sajima"
+    namespace = "com.sajima.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "kr.sajima.sajima"
+        applicationId = "com.sajima.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -27,6 +27,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // 카카오맵 SDK(libK3fAndroid.so)는 ARM 용만 있다. x86_64 를 넣으면 x86_64 로 설치돼 지도 초기화에서 죽는다.
+        // 실제 기기는 모두 ARM. x86_64 에뮬레이터는 ARM 변환으로 돈다(--target-platform android-arm64 로 빌드).
+        // Flutter 플러그인이 abiFilters 를 덮어써서, 아래 packaging 에서 x86 라이브러리를 직접 뺀다.
+    }
+
+    packaging {
+        jniLibs {
+            excludes += listOf("lib/x86_64/**", "lib/x86/**")
+        }
     }
 
     buildTypes {

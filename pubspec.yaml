@@ -27,6 +27,7 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  kakao_maps_flutter: ^0.2.2
 
 dev_dependencies:
   flutter_test:

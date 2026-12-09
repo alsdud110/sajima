@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'motion.dart';
 
@@ -135,6 +137,111 @@ class _TypewriterTextState extends State<TypewriterText> with SingleTickerProvid
           textAlign: widget.textAlign,
         );
       },
+    );
+  }
+}
+
+/// 3-1. 워드마크 타자 + 마침표 도장: 글자를 한 자씩 친 뒤, 마침표가 크게 떠 있다가 빠르게 내리꽂혀
+/// "쾅" 찍힌다. 닿는 순간 마침표가 눌렸다 돌아오고 글자 전체가 살짝 쿵 내려앉으며 짧게 진동한다.
+/// 앱 아이콘·앱바의 "사지마." 와 같은 모양(마침표는 글자가 아니라 원).
+class TypewriterMark extends StatefulWidget {
+  const TypewriterMark(this.text,
+      {super.key, required this.style, this.delay = Duration.zero, this.perChar = const Duration(milliseconds: 200)});
+  final String text;
+  final TextStyle style;
+  final Duration delay;
+  final Duration perChar;
+
+  @override
+  State<TypewriterMark> createState() => _TypewriterMarkState();
+}
+
+class _TypewriterMarkState extends State<TypewriterMark> with SingleTickerProviderStateMixin, _DelayedPlay {
+  static const _gapMs = 150; // 마지막 글자와 마침표 사이 한 박자
+  static const _dropMs = 280; // 위에서 내리꽂히는 시간(점점 빨라짐)
+  static const _settleMs = 420; // 닿은 뒤 눌렸다 돌아오는 시간
+  static const _dropFrom = 2.8; // 떨어지기 전 마침표 크기(배)
+  late final chars = widget.text.characters.toList();
+  int get _typeMs => widget.perChar.inMilliseconds * chars.length;
+  int get _dotStartMs => _typeMs + _gapMs;
+  bool _hit = false;
+
+  @override
+  Duration get playDuration => Duration(milliseconds: _dotStartMs + _dropMs + _settleMs);
+  @override
+  Duration get playDelay => widget.delay;
+
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(_onTick);
+  }
+
+  void _onTick() {
+    if (_hit) return;
+    final ms = c.value * playDuration.inMilliseconds;
+    if (ms >= _dotStartMs + _dropMs) {
+      _hit = true;
+      HapticFeedback.mediumImpact(); // 닿는 순간 한 번
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = playDuration.inMilliseconds;
+    final fontSize = widget.style.fontSize ?? 22;
+    final d = fontSize * 0.2; // 마침표 지름 (앱 아이콘과 같은 비율)
+    return Semantics(
+      label: '${widget.text}.',
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: c,
+        builder: (_, _) {
+          final ms = c.value * total;
+          final n = (chars.length * (ms / _typeMs).clamp(0.0, 1.0)).ceil();
+
+          // 마침표: 떨어지는 구간(크게·옅게 → 원래 크기, easeIn 으로 가속)
+          final drop = ((ms - _dotStartMs) / _dropMs).clamp(0.0, 1.0);
+          final fall = Curves.easeInCubic.transform(drop);
+          // 닿은 뒤 구간: 한 번 눌렸다가 빠르게 잦아드는 반동(0 → 최대 → 0)
+          final r = ((ms - _dotStartMs - _dropMs) / _settleMs).clamp(0.0, 1.0);
+          final bump = ms < _dotStartMs + _dropMs ? 0.0 : math.sin(math.pi * r) * (1 - r);
+
+          final dotScale = drop == 0 ? 0.0 : _dropFrom + (1 - _dropFrom) * fall;
+          final dotOpacity = (fall * 1.6).clamp(0.0, 1.0);
+          return Transform.translate(
+            offset: Offset(0, fontSize * 0.1 * bump), // 글자 전체가 쿵 내려앉음
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: chars.take(n).join()),
+                // 자리를 미리 잡아 두어 마침표 위치가 흔들리지 않게 한다.
+                TextSpan(text: chars.skip(n).join(), style: const TextStyle(color: Colors.transparent)),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: fontSize * 0.05),
+                    child: Opacity(
+                      opacity: dotOpacity,
+                      child: Transform(
+                        alignment: Alignment.bottomCenter,
+                        // 닿는 순간 납작하게 퍼졌다가 돌아온다
+                        transform: Matrix4.diagonal3Values(dotScale * (1 + 0.35 * bump), dotScale * (1 - 0.35 * bump), 1),
+                        child: Container(
+                          width: d,
+                          height: d,
+                          decoration: BoxDecoration(color: widget.style.color, shape: BoxShape.circle),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+              style: widget.style,
+            ),
+          );
+        },
+      ),
     );
   }
 }

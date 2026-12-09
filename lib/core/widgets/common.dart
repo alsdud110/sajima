@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../features/category/categories.dart';
 import '../config/env.dart';
 import '../theme/tokens.dart';
+import 'state_views.dart';
 
 /// 공식 이미지가 없을 때 쓰는 카테고리 플레이스홀더 (실물 사진처럼 보이지 않게 아이콘만, 단일 중립색).
 class CategoryArt extends StatelessWidget {
@@ -31,7 +32,36 @@ class CategoryArt extends StatelessWidget {
   }
 }
 
-/// 원격 이미지 + 실패·없음이면 카테고리 플레이스홀더.
+/// 물품 사진이 없을 때. 카테고리 아이콘을 쓰면 사진처럼 오해해서(복사기에 카메라 아이콘) 문구로 알린다.
+class NoImage extends StatelessWidget {
+  const NoImage({super.key, this.size = 72, this.height, this.radius = Radii.small});
+
+  final double size;
+  final double? height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = height ?? size;
+    final short = size < h ? size : h;
+    return Container(
+      width: size,
+      height: h,
+      decoration: BoxDecoration(color: AppColors.tile, borderRadius: BorderRadius.circular(radius)),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(Gap.xs),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '이미지 없음',
+          style: TextStyle(fontSize: (short * 0.16).clamp(11, 14), color: AppColors.textMuted),
+        ),
+      ),
+    );
+  }
+}
+
+/// 원격 이미지 + 없거나 못 받으면 "이미지 없음".
 class ItemThumb extends StatelessWidget {
   const ItemThumb({super.key, required this.url, required this.category, this.size = 72, this.height, this.radius = Radii.small});
 
@@ -43,7 +73,7 @@ class ItemThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = CategoryArt(category: category, size: size, height: height, radius: radius);
+    final fallback = NoImage(size: size, height: height, radius: radius);
     final u = url;
     if (u == null || !(u.startsWith('https://') || u.startsWith('http://'))) return fallback;
     final h = height ?? size;
@@ -54,7 +84,7 @@ class ItemThumb extends StatelessWidget {
         width: size,
         height: h,
         fit: BoxFit.cover,
-        placeholder: (_, _) => Container(width: size, height: h, color: AppColors.skeleton),
+        placeholder: (_, _) => Skeleton(width: size, height: h, radius: radius),
         errorWidget: (_, _, _) => fallback,
       ),
     );

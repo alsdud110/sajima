@@ -1,6 +1,38 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import '../../data/models.dart';
+
+/// 웹 메르카토르 0~1 좌표 (x: 서→동, y: 북→남).
+Offset mercator(double lat, double lng) {
+  final s = math.sin(lat.clamp(-85.0, 85.0) * math.pi / 180);
+  return Offset((lng + 180) / 360, 0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi));
+}
+
+/// [mercator] 의 역변환 → (위도, 경도).
+(double, double) inverseMercator(Offset m) {
+  final n = math.pi * (1 - 2 * m.dy);
+  final lat = math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
+  return (lat, m.dx * 360 - 180);
+}
+
+/// 화면 폭과 보이는 경계로 구한 "256px 타일 기준" 줌. 지도 엔진의 줌 단위가 달라도 같은 값이 나온다.
+double mercatorZoom(GeoBounds b, double widthPx) {
+  final span = mercator(b.north, b.east).dx - mercator(b.south, b.west).dx;
+  if (span <= 0 || widthPx <= 0) return 0;
+  return math.log(widthPx / (span * 256)) / math.ln2;
+}
+
+/// [points] 가 [width]×[height] 화면 안(여백 [padding])에 다 들어오는 메르카토르 줌.
+double fitZoom(List<(double, double)> points, {required double width, required double height, double padding = 80}) {
+  final ms = [for (final (lat, lng) in points) mercator(lat, lng)];
+  final dx = ms.map((o) => o.dx).reduce(math.max) - ms.map((o) => o.dx).reduce(math.min);
+  final dy = ms.map((o) => o.dy).reduce(math.max) - ms.map((o) => o.dy).reduce(math.min);
+  final w = math.max(width - padding * 2, 1.0), h = math.max(height - padding * 2, 1.0);
+  final zx = dx <= 0 ? 30.0 : math.log(w / (dx * 256)) / math.ln2;
+  final zy = dy <= 0 ? 30.0 : math.log(h / (dy * 256)) / math.ln2;
+  return math.min(zx, zy);
+}
 
 /// 지도 마커 묶음. members 가 하나면 기관 마커, 여럿이면 클러스터.
 class PlaceCluster {

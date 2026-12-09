@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
+import 'dart:math' as math;
 
-import '../../core/config/env.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/ui/motion.dart';
@@ -15,10 +14,11 @@ import '../../data/providers.dart';
 import '../category/categories.dart';
 import '../location/location_controller.dart';
 import 'clustering.dart';
+import 'map_pane.dart';
 import 'place_sheet.dart';
 
-const _defaultCenter = LatLng(37.5665, 126.9780); // 지역 미설정 시 서울시청
-const _minLoadZoom = 9.0;
+const _defaultCenter = (37.5665, 126.9780); // 지역 미설정 시 서울시청
+const _minLoadZoom = 9.0; // 메르카토르 줌 기준
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -28,7 +28,7 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
-  final _map = MapController();
+  final _map = MapPaneController();
   List<MapPlace> _places = const [];
   List<PlaceCluster> _clusters = const [];
   double _clusterZoom = -1;
@@ -39,21 +39,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Object? _error;
   bool _freeOnly = false;
   String? _category;
-  LatLng _center = _defaultCenter;
+  (double, double) _center = _defaultCenter;
   int _req = 0;
   bool _emptyHintGone = false; // 빈 결과 안내는 잠깐만 보여 준다
 
   Future<void> _load() async {
-    final cam = _map.camera;
-    _center = cam.center;
-    if (cam.zoom < _minLoadZoom) {
+    final view = _map.view;
+    if (view == null) return;
+    _center = (view.lat, view.lng);
+    if (view.mercZoom < _minLoadZoom) {
       setState(() {
         _tooWide = true;
         _moved = false;
       });
       return;
     }
-    final b = cam.visibleBounds;
+    final b = view.bounds;
     final id = ++_req;
     setState(() {
       _loading = true;
@@ -63,7 +64,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
     try {
       final places = await ref.read(repositoryProvider).mapPlaces(
-            GeoBounds(south: b.south, west: b.west, north: b.north, east: b.east),
+            b,
             category: _category,
             freeOnly: _freeOnly,
           );
@@ -90,15 +91,28 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   /// 줌이 0.5 단위로 바뀔 때만 다시 묶는다 (지도 이동만으로는 결과가 같다).
   void _recluster({bool force = false}) {
-    final cam = _map.camera;
-    final bucket = (cam.zoom * 2).round() / 2;
+    final view = _map.view;
+    if (view == null) return;
+    final bucket = (view.mercZoom * 2).round() / 2;
     if (!force && bucket == _clusterZoom) return;
     _clusterZoom = bucket;
+    final scale = 256 * math.pow(2, bucket);
     _clusters = clusterPlaces(
       _places,
-      project: (lat, lng) => cam.projectAtZoom(LatLng(lat, lng), bucket),
+      project: (lat, lng) => mercator(lat, lng) * scale.toDouble(),
       zoom: bucket,
     );
+  }
+
+  /// 지도 엔진이 알려 준 새 화면. 사용자가 옮겼으면 "다시 찾기"를 띄우고, 줌이 바뀌었으면 다시 묶는다.
+  void _onView(MapView view, {required bool byUser}) {
+    final bucket = (view.mercZoom * 2).round() / 2;
+    if ((byUser && !_moved) || bucket != _clusterZoom) {
+      setState(() {
+        if (byUser) _moved = true;
+        _recluster();
+      });
+    }
   }
 
   void _onClusterTap(PlaceCluster c) {
@@ -106,13 +120,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       showPlaceSheet(context, c.members.first, category: _category, freeOnly: _freeOnly);
       return;
     }
-    final pts = [for (final p in c.members) LatLng(p.latitude, p.longitude)];
-    final fitted = _map.fitCamera(CameraFit.coordinates(coordinates: pts, padding: const EdgeInsets.all(80), maxZoom: 17));
-    if (fitted) setState(() => _recluster());
+    final view = _map.view;
+    if (view == null) return;
+    final size = MediaQuery.sizeOf(context);
+    final target = fitZoom([for (final p in c.members) (p.latitude, p.longitude)], width: view.width, height: size.height * 0.6);
+    // 엔진 줌 = 지금 엔진 줌 + (목표 메르카토르 줌 - 지금 메르카토르 줌). 최소 한 단계는 들어간다.
+    final next = math.min(view.zoom + math.max(target - view.mercZoom, 1), 17.0);
+    _map.moveTo(c.latitude, c.longitude, next);
   }
 
   void _zoom(double delta) {
-    _map.move(_map.camera.center, _map.camera.zoom + delta); // min/maxZoom 밖은 flutter_map이 잘라 준다
+    final view = _map.view;
+    if (view == null) return;
+    _map.moveTo(view.lat, view.lng, (view.zoom + delta).clamp(MapPane.minZoom, MapPane.maxZoom)); // 엔진이 줌 한계를 지킨다
     setState(() => _moved = true);
   }
 
@@ -128,8 +148,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _recenter(Origin? o) {
     if (o == null) return;
-    _map.move(LatLng(o.lat, o.lng), 14);
-    _load();
+    _map.moveTo(o.lat, o.lng, 14).then((_) => _load());
   }
 
   Future<void> _pickCategory() async {
@@ -165,20 +184,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       if (next != null && (prev?.lat != next.lat || prev?.lng != next.lng)) _recenter(next);
     });
 
-    final markers = [
-      for (final c in _clusters)
-        Marker(
-          key: ValueKey(c.key),
-          point: LatLng(c.latitude, c.longitude),
-          width: c.isSingle ? 46 : 54,
-          height: c.isSingle ? 46 : 54,
-          child: GestureDetector(
-            onTap: () => _onClusterTap(c),
-            child: c.isSingle ? _PlaceMarker(place: c.members.first) : _ClusterBubble(count: c.itemCount),
-          ),
-        ),
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
@@ -202,43 +207,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         children: [
           Offstage(
             offstage: _listMode,
-            child: FlutterMap(
-              mapController: _map,
-              options: MapOptions(
-                initialCenter: origin != null ? LatLng(origin.lat, origin.lng) : _defaultCenter,
-                initialZoom: 14,
-                minZoom: 6,
-                maxZoom: 18,
-                interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-                onMapReady: _load,
-                onPositionChanged: (camera, hasGesture) {
-                  final bucket = (camera.zoom * 2).round() / 2;
-                  if ((hasGesture && !_moved) || bucket != _clusterZoom) {
-                    setState(() {
-                      if (hasGesture) _moved = true;
-                      _recluster();
-                    });
-                  }
-                },
-              ),
-              children: [
-                TileLayer(urlTemplate: Env.mapTileUrl, userAgentPackageName: Env.userAgentPackage, maxNativeZoom: 19),
-                MarkerLayer(markers: markers),
-                if (origin != null)
-                  MarkerLayer(markers: [
-                    Marker(point: LatLng(origin.lat, origin.lng), width: 22, height: 22, child: const _OriginDot()),
-                  ]),
-                // 타일 저작자 표시 — 항상 보이게 둔다
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Container(
-                    margin: const EdgeInsets.all(Gap.xs),
-                    padding: const EdgeInsets.symmetric(horizontal: Gap.xs, vertical: Gap.xxs),
-                    color: Colors.white.withValues(alpha: 0.85),
-                    child: Text(Env.mapAttribution, style: tt.labelSmall?.copyWith(fontSize: 10)),
-                  ),
-                ),
-              ],
+            child: MapPane(
+              controller: _map,
+              initialLat: origin?.lat ?? _defaultCenter.$1,
+              initialLng: origin?.lng ?? _defaultCenter.$2,
+              initialZoom: 14,
+              clusters: _clusters,
+              origin: origin == null ? null : (origin.lat, origin.lng),
+              onView: _onView,
+              onReady: _load,
+              onTap: _onClusterTap,
             ),
           ),
           if (_listMode) _PlaceList(places: _places, center: _center, origin: origin, category: _category, freeOnly: _freeOnly),
@@ -373,66 +351,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 }
 
-class _PlaceMarker extends StatelessWidget {
-  const _PlaceMarker({required this.place});
-  final MapPlace place;
-
-  @override
-  Widget build(BuildContext context) {
-    final allFree = place.freeCount == place.itemCount;
-    return Semantics(
-      label: '${place.institutionName ?? '기관'} 물품 ${place.itemCount}개',
-      button: true,
-      child: Container(
-        decoration: BoxDecoration(
-          color: allFree ? AppColors.accent : AppColors.surface,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primary, width: 2),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '${place.itemCount}',
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
-        ),
-      ),
-    );
-  }
-}
-
-class _ClusterBubble extends StatelessWidget {
-  const _ClusterBubble({required this.count});
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 3),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        count > 999 ? '999+' : '$count',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-class _OriginDot extends StatelessWidget {
-  const _OriginDot();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          color: AppColors.text, // 내 위치: 잉크색 점 + 흰 테두리 (팔레트 밖 파랑 제거)
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 3),
-        ),
-      );
-}
-
 class _Pill extends StatelessWidget {
   const _Pill({super.key, required this.icon, required this.text, this.onTap, this.loading = false});
   final IconData? icon;
@@ -467,7 +385,7 @@ class _PlaceList extends StatelessWidget {
   const _PlaceList({required this.places, required this.center, required this.origin, this.category, this.freeOnly = false});
 
   final List<MapPlace> places;
-  final LatLng center;
+  final (double, double) center;
   final Origin? origin;
   final String? category;
   final bool freeOnly;
@@ -475,8 +393,8 @@ class _PlaceList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final refLat = origin?.lat ?? center.latitude;
-    final refLng = origin?.lng ?? center.longitude;
+    final refLat = origin?.lat ?? center.$1;
+    final refLng = origin?.lng ?? center.$2;
     final sorted = [...places]
       ..sort((a, b) => distanceMeters(refLat, refLng, a.latitude, a.longitude)
           .compareTo(distanceMeters(refLat, refLng, b.latitude, b.longitude)));

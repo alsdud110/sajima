@@ -67,7 +67,7 @@ class FavoritesScreen extends ConsumerWidget {
                     item: entry.item,
                     trailing: IconButton(
                       tooltip: '찜 해제',
-                      icon: const Icon(Icons.favorite_rounded, color: AppColors.primary),
+                      icon: const Icon(Icons.favorite_rounded, color: AppColors.heart),
                       onPressed: () {
                         ref.read(favoritesProvider.notifier).remove(entry.item.id);
                         showAppSnack(context, '찜을 해제했어요');

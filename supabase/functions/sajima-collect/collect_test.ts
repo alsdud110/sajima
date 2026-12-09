@@ -16,7 +16,7 @@ import {
   safeUrl,
   ymd,
 } from "./normalize.ts";
-import { chunk, planList, pool } from "./plan.ts";
+import { chunk, planPage, pool } from "./plan.ts";
 import { EshareClient, EshareError } from "./eshare.ts";
 
 test("displayName: 자산번호 괄호 제거, 의미 있는 괄호는 유지", () => {
@@ -147,6 +147,13 @@ test("rowFromDetail: 전체 매핑", () => {
   assert.ok(r.place_key?.endsWith("|시험구청"));
 });
 
+test("rowFromDetail: 실제 상세 응답의 bnrImgFileUrl, amt 없음이면 요금 미상", () => {
+  const { bnrImgFileUrlAddr: _a, amt1: _b, amt2: _c, ...real } = detail;
+  const r = rowFromDetail({ ...real, bnrImgFileUrl: "https://www.eshare.go.kr/UserPortal/Upv/1/fileDetail.do" })!;
+  assert.equal(r.image_url, "https://www.eshare.go.kr/UserPortal/Upv/1/fileDetail.do");
+  assert.equal(r.rental_fee, null);
+});
+
 test("rowFromDetail: 무료면 요금 0, 삭제 표시는 비활성, 좌표 없으면 null", () => {
   const r = rowFromDetail({ ...detail, freeYn: "Y", delYn: "Y", lot: null, lat: null })!;
   assert.equal(r.rental_fee, 0);
@@ -165,41 +172,20 @@ test("rowFromList: 목록(lot=위도, latl=경도) → 임시 행", () => {
   assert.equal(r.is_free, null);
 });
 
-test("planList: 신규/변경/오래됨/삭제/중복", () => {
-  const now = new Date("2026-12-08T00:00:00Z");
-  const fresh = "2026-12-07T00:00:00Z";
+test("planPage: 중복·잘못된 행 제거, 지문과 임시 행", () => {
   const listed = [
     { rsrcNo: "A", rsrcNm: "드릴", addr: "서울 강남구 1" },
     { rsrcNo: "A", rsrcNm: "드릴", addr: "서울 강남구 1" }, // 중복
-    { rsrcNo: "B", rsrcNm: "텐트(바뀜)" },
-    { rsrcNo: "C", rsrcNm: "사다리" },
-    { rsrcNo: "N", rsrcNm: "새물건" },
+    { rsrcNo: "B", rsrcNm: "텐트" },
     { rsrcNo: "", rsrcNm: "잘못된행" },
   ];
-  const existing = [
-    { source_resource_id: "A", list_fingerprint: "드릴\u001f\u001f서울 강남구 1\u001f\u001f\u001f\u001f\u001f\u001f", detail_synced_at: fresh, is_active: true },
-    { source_resource_id: "B", list_fingerprint: "old", detail_synced_at: fresh, is_active: true },
-    { source_resource_id: "C", list_fingerprint: "사다리\u001f\u001f\u001f\u001f\u001f\u001f\u001f\u001f", detail_synced_at: "2026-11-01T00:00:00Z", is_active: true },
-    { source_resource_id: "D", list_fingerprint: "x", detail_synced_at: fresh, is_active: true },
-  ];
-  const p = planList(existing, listed, new Set(), now);
-  assert.deepEqual(p.inserts.map((i) => i.source_resource_id), ["N"]);
-  assert.deepEqual(p.markPending.map((m) => m.id).sort(), ["B", "C"]);
-  assert.deepEqual(p.seen.sort(), ["A", "B", "C"]);
-  assert.deepEqual(p.deactivate, ["D"]);
-  assert.equal(p.safe, true);
+  const p = planPage(listed);
+  assert.deepEqual(p.entries.map((e) => e.id), ["A", "B"]);
   assert.equal(p.skippedInvalid, 1);
-});
-
-test("planList: 목록이 비정상적으로 적으면 삭제 처리 안 함", () => {
-  const existing = Array.from({ length: 10 }, (_, i) => ({
-    source_resource_id: `X${i}`, list_fingerprint: "f", detail_synced_at: null, is_active: true,
-  }));
-  const p = planList(existing, [{ rsrcNo: "X0", rsrcNm: "a" }], new Set(), new Date());
-  assert.equal(p.safe, false);
-  assert.deepEqual(p.deactivate, []);
-  const empty = planList(existing, [], new Set(), new Date());
-  assert.equal(empty.safe, false);
+  assert.equal(p.entries[0].fp, "드릴서울 강남구 1");
+  assert.equal(p.entries[0].row.source_resource_id, "A");
+  assert.notEqual(p.entries[0].fp, planPage([{ rsrcNo: "A", rsrcNm: "드릴(바뀜)", addr: "서울 강남구 1" }]).entries[0].fp);
+  assert.deepEqual(planPage([]).entries, []);
 });
 
 test("chunk / pool", async () => {

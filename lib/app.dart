@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.dart';
 import 'core/ui/motion.dart';
+import 'core/ui/splash.dart';
 import 'data/models.dart';
 import 'features/detail/detail_screen.dart';
 import 'features/favorites/favorites_screen.dart';
@@ -84,6 +85,7 @@ class SajimaApp extends StatelessWidget {
       locale: const Locale('ko', 'KR'),
       supportedLocales: const [Locale('ko', 'KR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => SplashGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

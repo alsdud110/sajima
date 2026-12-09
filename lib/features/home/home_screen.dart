@@ -24,23 +24,58 @@ class NearbyResult {
 }
 
 /// 가까운 반경부터 넓혀 가며 찾는다 (데이터가 적은 지역에서도 빈 화면이 되지 않게).
-Future<NearbyResult?> _nearby(Ref ref, {required bool freeOnly, required List<int> radii, required int limit}) async {
+Future<NearbyResult?> _nearby(Ref ref,
+    {required bool freeOnly, required List<int> radii, required int limit, int fetch = 0, bool diverse = false}) async {
   final o = ref.watch(originProvider);
   if (o == null) return null;
   final repo = ref.watch(repositoryProvider);
   for (final r in radii) {
-    final page = await repo.search(SearchRequest(freeOnly: freeOnly, lat: o.lat, lng: o.lng, radiusM: r, limit: limit));
-    if (page.items.isNotEmpty) return NearbyResult(page.items, r, page.totalCount);
+    final page = await repo.search(SearchRequest(freeOnly: freeOnly, lat: o.lat, lng: o.lng, radiusM: r, limit: fetch > limit ? fetch : limit));
+    if (page.items.isNotEmpty) {
+      final items = diverse ? diversify(page.items, take: limit) : page.items.take(limit).toList();
+      return NearbyResult(items, r, page.totalCount);
+    }
   }
   return NearbyResult(const [], radii.last, 0);
 }
 
 final nearbyFreeProvider = FutureProvider.autoDispose<NearbyResult?>(
-  (ref) => _nearby(ref, freeOnly: true, radii: const [3000, 10000, 30000], limit: 10),
+  (ref) => _nearby(ref, freeOnly: true, radii: const [3000, 10000, 30000], limit: 10, fetch: 60, diverse: true),
 );
 final nearbyAllProvider = FutureProvider.autoDispose<NearbyResult?>(
   (ref) => _nearby(ref, freeOnly: false, radii: const [5000, 30000, 100000], limit: 8),
 );
+
+/// 가까운 순 목록에서 한 기관·한 카테고리가 줄을 다 차지하지 않게 고른다(가까운 공구대여소 하나가 도배하던 문제).
+/// 카테고리마다 1개씩 가까운 순으로 돌아가며 뽑고(1바퀴), 모자라면 2개, 3개… 순으로 넓힌다. 한 기관은 최대 2개.
+/// 결과는 뽑은 순서라서 앞쪽 카드부터 여러 종류가 보인다.
+List<RentalItem> diversify(List<RentalItem> items, {required int take, int perPlace = 2}) {
+  final picked = <int>[];
+  final used = <int>{};
+  final byPlace = <String, int>{};
+  String placeOf(RentalItem it) => it.institutionName ?? it.address ?? it.id;
+
+  for (var cap = 1; picked.length < take && cap <= take; cap++) {
+    final byCat = <String, int>{};
+    for (final i in picked) {
+      byCat[items[i].category] = (byCat[items[i].category] ?? 0) + 1;
+    }
+    for (var i = 0; i < items.length && picked.length < take; i++) {
+      if (used.contains(i)) continue;
+      final it = items[i];
+      if ((byCat[it.category] ?? 0) >= cap || (byPlace[placeOf(it)] ?? 0) >= perPlace) continue;
+      picked.add(i);
+      used.add(i);
+      byCat[it.category] = (byCat[it.category] ?? 0) + 1;
+      byPlace[placeOf(it)] = (byPlace[placeOf(it)] ?? 0) + 1;
+    }
+  }
+  // 기관 제한 때문에 모자라면 남은 것을 가까운 순으로 채운다.
+  for (var i = 0; i < items.length && picked.length < take; i++) {
+    if (used.add(i)) picked.add(i);
+  }
+  return [for (final i in picked) items[i]];
+}
 
 String _radiusLabel(int m) => m >= 1000 ? '반경 ${m ~/ 1000}km' : '반경 ${m}m';
 
@@ -340,12 +375,11 @@ class _NearbyFree extends ConsumerWidget {
             loading: () => ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: Gap.page),
-              children: const [
-                Skeleton(width: 148, height: 112, radius: Radii.small),
-                SizedBox(width: Gap.l),
-                Skeleton(width: 148, height: 112, radius: Radii.small),
-                SizedBox(width: Gap.l),
-                Skeleton(width: 148, height: 112, radius: Radii.small),
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(width: Gap.l),
+                  const _TileSkeleton(),
+                ],
               ],
             ),
             error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(nearbyFreeProvider), compact: true),
@@ -368,6 +402,25 @@ class _NearbyFree extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// ItemTile 과 같은 모양의 자리(사진·이름·기관·요금)
+class _TileSkeleton extends StatelessWidget {
+  const _TileSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+        width: 148,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Skeleton(width: 148, height: 112, radius: Radii.small),
+          SizedBox(height: Gap.m),
+          Skeleton(width: 120, height: 16),
+          SizedBox(height: Gap.s),
+          Skeleton(width: 96, height: 12),
+          SizedBox(height: Gap.m),
+          Skeleton(width: 64, height: 14),
+        ]),
+      );
 }
 
 class _NearbyList extends ConsumerWidget {
