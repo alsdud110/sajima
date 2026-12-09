@@ -194,14 +194,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ],
           if (sample) ...[const SizedBox(width: Gap.m), const SampleBadge()],
         ]),
-        actions: [
-          TextButton.icon(
-            onPressed: () => setState(() => _listMode = !_listMode),
-            icon: Icon(_listMode ? Icons.map_outlined : Icons.view_list_rounded, size: 20),
-            label: Text(_listMode ? '지도 보기' : '목록 보기'),
-          ),
-          const SizedBox(width: Gap.xs),
-        ],
       ),
       body: Stack(
         children: [
@@ -324,6 +316,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
             ),
 
+          // 목록 ↔ 지도 — 탭바 바로 위 가운데. 지도에서는 찾은 곳 수를 같이 보여 준다(다시 찾으면 같이 바뀐다).
+          if (_listMode || (_places.isNotEmpty && _error == null))
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: Gap.l,
+              child: Center(
+                child: _Pill(
+                  icon: _listMode ? Icons.map_outlined : Icons.view_list_rounded,
+                  text: _listMode ? '지도 보기' : '목록 ${_places.length}곳 보기',
+                  onTap: () => setState(() => _listMode = !_listMode),
+                ),
+              ),
+            ),
+
           if (!_listMode && _error != null)
             Positioned(
               left: Gap.page,
@@ -406,7 +413,7 @@ class _PlaceList extends StatelessWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.only(top: 64, bottom: 40),
+      padding: const EdgeInsets.only(top: 64, bottom: 88), // 아래 "지도 보기" 버튼에 가리지 않게
       itemCount: sorted.length + 1,
       separatorBuilder: (_, _) => const Divider(indent: Gap.page, endIndent: Gap.page),
       itemBuilder: (context, i) {
