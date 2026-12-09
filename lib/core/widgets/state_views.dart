@@ -15,8 +15,8 @@ class Skeleton extends StatefulWidget {
 }
 
 class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -71,8 +71,7 @@ class ListSkeleton extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) =>
-      Column(children: List.generate(count, (_) => const ItemRowSkeleton()));
+  Widget build(BuildContext context) => Column(children: List.generate(count, (_) => const ItemRowSkeleton()));
 }
 
 /// 빈 화면 / 결과 없음 / 오류 공통 레이아웃
@@ -101,31 +100,33 @@ class MessageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Gap.xxl, vertical: compact ? Gap.xl : 56),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: AppColors.textMuted, size: 28),
-          const SizedBox(height: Gap.m),
-          Text(title, style: tt.titleMedium, textAlign: TextAlign.center),
-          if (body != null) ...[
-            const SizedBox(height: Gap.s),
-            Text(body!, style: tt.bodySmall, textAlign: TextAlign.center),
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: Gap.xxl, vertical: compact ? Gap.xl : 56),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: AppColors.textMuted, size: 28),
+            const SizedBox(height: Gap.m),
+            Text(title, style: tt.titleMedium, textAlign: TextAlign.center),
+            if (body != null) ...[
+              const SizedBox(height: Gap.s),
+              Text(body!, style: tt.bodySmall, textAlign: TextAlign.center),
+            ],
+            if (actionLabel != null) ...[
+              const SizedBox(height: Gap.xl),
+              FilledButton(
+                onPressed: onAction,
+                style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
+                child: Text(actionLabel!),
+              ),
+            ],
+            if (secondaryLabel != null) ...[
+              const SizedBox(height: Gap.s),
+              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+            ],
           ],
-          if (actionLabel != null) ...[
-            const SizedBox(height: Gap.xl),
-            FilledButton(
-              onPressed: onAction,
-              style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
-              child: Text(actionLabel!),
-            ),
-          ],
-          if (secondaryLabel != null) ...[
-            const SizedBox(height: Gap.s),
-            TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
-          ],
-        ],
+        ),
       ),
     );
   }

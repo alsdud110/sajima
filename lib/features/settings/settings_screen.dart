@@ -61,8 +61,10 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(width: Gap.s),
                   Expanded(
                     child: Text(
-                      '지금은 서버가 연결되지 않아 가상의 예시 데이터를 보여 주고 있어요. '
-                      '실제 대여 정보가 아니에요.',
+                      Env.preview
+                          ? '공유누리 응답 샘플로 만든 미리보기예요.\n전체 데이터가 아니고, 서버 검색도 거치지 않아요.'
+                          : '지금은 서버가 연결되지 않아 가상의 예시 데이터를 보여 주고 있어요.\n'
+                              '실제 대여 정보가 아니에요.',
                       style: tt.bodySmall?.copyWith(color: AppColors.textSub),
                     ),
                   ),
@@ -120,20 +122,18 @@ class SettingsScreen extends ConsumerWidget {
                 loading: () => const Text('확인 중'),
                 error: (_, _) => const Text('확인하지 못했어요'),
               ),
-              trailing: IconButton(
-                tooltip: '새로 고침',
-                icon: const Icon(Icons.refresh_rounded),
-                onPressed: () {
-                  ref.invalidate(dataStatusProvider);
-                  showAppToast(context, '새로 고쳤어요');
-                },
-              ),
+              // 위 '출처' 줄처럼 18px 아이콘을 오른쪽 끝에 맞추고, 줄 전체를 누르게 한다
+              trailing: const Icon(Icons.refresh_rounded, size: 18, semanticLabel: '새로 고침'),
+              onTap: () {
+                ref.invalidate(dataStatusProvider);
+                showAppToast(context, '새로 고쳤어요');
+              },
             ),
             const Divider(indent: Gap.l, endIndent: Gap.l),
             const ListTile(
               leading: Icon(Icons.info_outline_rounded, color: AppColors.textSub),
               title: Text('대여 가능 여부'),
-              subtitle: Text('실시간 재고는 제공되지 않아요. 예약 전에 기관에 꼭 확인해 주세요.'),
+              subtitle: Text('실시간 재고는 제공되지 않아요.\n예약 전에 기관에 꼭 확인해 주세요.'),
             ),
           ]),
           group('앱 정보', [
@@ -163,7 +163,7 @@ class SettingsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(Gap.page + 4, Gap.xl, Gap.page, 0),
             child: Text(
-              '사지마는 공공기관의 물품 대여 정보를 모아 보여 주는 앱이에요. 예약·결제는 각 기관 공식 페이지에서 진행돼요.',
+              '사지마는 공공기관의 물품 대여 정보를 모아 보여 주는 앱이에요.\n예약·결제는 각 기관 공식 페이지에서 진행돼요.',
               style: tt.labelSmall?.copyWith(color: AppColors.textMuted),
             ),
           ),

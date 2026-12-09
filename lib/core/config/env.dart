@@ -12,6 +12,9 @@ abstract final class Env {
     defaultValue: '© OpenStreetMap contributors',
   );
 
+  /// `--dart-define=PREVIEW=true`: assets/preview/items.json(공유누리 응답 변환본)으로 화면을 본다.
+  static const preview = bool.fromEnvironment('PREVIEW');
+
   static bool get hasBackend =>
       supabaseUrl.startsWith('https://') && !supabaseUrl.contains('<') && supabaseAnonKey.length > 20;
 

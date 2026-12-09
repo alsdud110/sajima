@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -146,9 +147,16 @@ class _Body extends ConsumerWidget {
       children: [
         // 기관 사진이 있을 때만 크게 보여 준다. 없으면 자리를 차지하지 않는다.
         if (d.imageUrl != null) ...[
-          LayoutBuilder(
-            builder: (context, c) =>
-                ItemThumb(url: d.imageUrl, category: d.category, size: c.maxWidth, height: c.maxWidth * 0.62, radius: Radii.card),
+          Semantics(
+            button: true,
+            label: '사진 크게 보기',
+            child: GestureDetector(
+              onTap: () => _ImageViewer.open(context, d.imageUrl!),
+              child: LayoutBuilder(
+                builder: (context, c) =>
+                    ItemThumb(url: d.imageUrl, category: d.category, size: c.maxWidth, height: c.maxWidth * 0.62, radius: Radii.card),
+              ),
+            ),
           ),
           const SizedBox(height: Gap.xl),
         ],
@@ -183,7 +191,7 @@ class _Body extends ConsumerWidget {
         if (missing.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: Gap.m),
-            child: Text('${missing.join(' · ')} 정보는 공유누리에 없어요. 기관에 문의해 주세요', style: tt.bodySmall),
+            child: Text('${missing.join(' · ')} 정보는 공유누리에 없어요.\n기관에 문의해 주세요', style: tt.bodySmall),
           ),
 
         // 위치
@@ -196,7 +204,7 @@ class _Body extends ConsumerWidget {
           if (dist != null) DistanceTag(text: formatDistance(dist)),
         ]),
         const SizedBox(height: Gap.s),
-        Text(d.address ?? '주소 정보가 없어요. 기관에 문의해 주세요', style: tt.bodyMedium),
+        Text(d.address ?? '주소 정보가 없어요.\n기관에 문의해 주세요', style: tt.bodyMedium),
         if (!d.hasCoords && d.address != null)
           Padding(
             padding: const EdgeInsets.only(top: Gap.xs),
@@ -452,6 +460,60 @@ class _BottomActions extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 사진 전체 보기: 잘리지 않게 contain, 두 손가락으로 확대, 탭하면 닫힌다.
+class _ImageViewer extends StatelessWidget {
+  const _ImageViewer({required this.url});
+  final String url;
+
+  static void open(BuildContext context, String url) => Navigator.of(context, rootNavigator: true).push(
+        PageRouteBuilder<void>(
+          opaque: false,
+          transitionDuration: Motion.fast,
+          reverseTransitionDuration: Motion.fast,
+          pageBuilder: (_, _, _) => _ImageViewer(url: url),
+          transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.ink,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).pop(),
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Center(
+                  child: CachedNetworkImage(
+                    imageUrl: url,
+                    fit: BoxFit.contain,
+                    placeholder: (_, _) => const LinearSpinner(color: Colors.white),
+                    errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: IconButton(
+                tooltip: '닫기',
+                color: Colors.white,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -73,7 +73,7 @@ class LocationController extends Notifier<Origin?> {
       if (perm == LocationPermission.denied) return LocateResult.denied;
       if (perm == LocationPermission.deniedForever) return LocateResult.deniedForever;
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 12)),
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 12)),
       );
       if (pos.latitude < 33 || pos.latitude > 39 || pos.longitude < 124 || pos.longitude > 132) {
         return LocateResult.outOfKorea;
@@ -90,9 +90,9 @@ final originProvider = NotifierProvider<LocationController, Origin?>(LocationCon
 
 String locateMessage(LocateResult r) => switch (r) {
       LocateResult.ok => '현재 위치로 설정했어요',
-      LocateResult.serviceOff => '기기의 위치 서비스가 꺼져 있어요. 지역을 직접 골라 주세요.',
-      LocateResult.denied => '위치 권한이 없어도 괜찮아요. 지역을 직접 골라 주세요.',
-      LocateResult.deniedForever => '위치 권한이 꺼져 있어요. 설정에서 켜거나 지역을 직접 골라 주세요.',
-      LocateResult.outOfKorea => '국내에서만 주변 검색을 할 수 있어요. 지역을 직접 골라 주세요.',
-      LocateResult.failed => '위치를 확인하지 못했어요. 지역을 직접 골라 주세요.',
+      LocateResult.serviceOff => '기기의 위치 서비스가 꺼져 있어요.\n지역을 직접 골라 주세요.',
+      LocateResult.denied => '위치 권한이 없어도 괜찮아요.\n지역을 직접 골라 주세요.',
+      LocateResult.deniedForever => '위치 권한이 꺼져 있어요.\n설정에서 켜거나 지역을 직접 골라 주세요.',
+      LocateResult.outOfKorea => '국내에서만 주변 검색을 할 수 있어요.\n지역을 직접 골라 주세요.',
+      LocateResult.failed => '위치를 확인하지 못했어요.\n지역을 직접 골라 주세요.',
     };

@@ -41,6 +41,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   String? _category;
   LatLng _center = _defaultCenter;
   int _req = 0;
+  bool _emptyHintGone = false; // 빈 결과 안내는 잠깐만 보여 준다
 
   Future<void> _load() async {
     final cam = _map.camera;
@@ -70,8 +71,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       setState(() {
         _places = places;
         _loading = false;
+        _emptyHintGone = false;
         _recluster(force: true);
       });
+      if (places.isEmpty) {
+        Future.delayed(const Duration(seconds: 4), () {
+          if (mounted && id == _req) setState(() => _emptyHintGone = true);
+        });
+      }
     } catch (e) {
       if (!mounted || id != _req) return;
       setState(() {
@@ -102,6 +109,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final pts = [for (final p in c.members) LatLng(p.latitude, p.longitude)];
     final fitted = _map.fitCamera(CameraFit.coordinates(coordinates: pts, padding: const EdgeInsets.all(80), maxZoom: 17));
     if (fitted) setState(() => _recluster());
+  }
+
+  void _zoom(double delta) {
+    _map.move(_map.camera.center, _map.camera.zoom + delta); // min/maxZoom 밖은 flutter_map이 잘라 준다
+    setState(() => _moved = true);
+  }
+
+  /// 현재 위치 모드면 GPS를 다시 읽는다. 저장된 좌표는 설정한 그 순간의 위치라 이동하면 어긋난다.
+  Future<void> _locate(Origin o) async {
+    if (o.source != OriginSource.gps) return _recenter(o);
+    final r = await ref.read(originProvider.notifier).useCurrentLocation();
+    if (!mounted) return;
+    if (r != LocateResult.ok) showAppSnack(context, locateMessage(r));
+    final now = ref.read(originProvider);
+    if (now?.lat == o.lat && now?.lng == o.lng) _recenter(now); // 좌표가 바뀌었으면 ref.listen이 옮긴다
   }
 
   void _recenter(Origin? o) {
@@ -251,6 +273,56 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
           ),
 
+          // 현재 위치 — 필터 줄 오른쪽 끝
+          if (!_listMode && origin != null)
+            Positioned(
+              top: Gap.s,
+              right: Gap.page,
+              child: FloatingActionButton.small(
+                heroTag: null,
+                tooltip: origin.source == OriginSource.gps ? '현재 위치로' : '내 지역으로',
+                backgroundColor: AppColors.surface,
+                foregroundColor: AppColors.primary,
+                elevation: 1,
+                onPressed: () => _locate(origin),
+                child: const Icon(Icons.my_location_rounded),
+              ),
+            ),
+
+          // 확대·축소 — 오른쪽 아래, 안내 카드 위
+          if (!_listMode)
+            Positioned(
+              right: Gap.page,
+              bottom: 120,
+              child: Material(
+                color: AppColors.surface,
+                elevation: 1,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.field)),
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  width: 40,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: '확대',
+                        color: AppColors.primary,
+                        onPressed: () => _zoom(1),
+                        icon: const Icon(Icons.add_rounded),
+                      ),
+                      const Divider(height: 1, color: AppColors.line),
+                      IconButton(
+                        tooltip: '축소',
+                        color: AppColors.primary,
+                        onPressed: () => _zoom(-1),
+                        icon: const Icon(Icons.remove_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
           // 이 지역 재검색 / 상태
           if (!_listMode)
             Positioned(
@@ -281,7 +353,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               bottom: Gap.xl,
               child: LineCard(child: ErrorView(error: _error!, onRetry: _load, compact: true)),
             )
-          else if (!_listMode && !_loading && !_tooWide && _places.isEmpty && _req > 0)
+          else if (!_listMode && !_loading && !_tooWide && _places.isEmpty && _req > 0 && !_moved && !_emptyHintGone)
             Positioned(
               left: Gap.page,
               right: Gap.page,
@@ -289,24 +361,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               child: LineCard(
                 child: Text(
                   _freeOnly || _category != null
-                      ? '이 영역에는 조건에 맞는 물품이 없어요. 필터를 바꾸거나 지도를 옮겨 보세요.'
-                      : '이 영역에는 공유누리에 등록된 물품이 없어요. 지도를 옮겨 보세요.',
+                      ? '이 영역에는 조건에 맞는 물품이 없어요.\n필터를 바꾸거나 지도를 옮겨 보세요.'
+                      : '이 영역에는 공유누리에 등록된 물품이 없어요.\n지도를 옮겨 보세요.',
                   style: tt.bodySmall,
                 ),
               ),
             ),
         ],
       ),
-      floatingActionButton: _listMode || origin == null
-          ? null
-          : FloatingActionButton.small(
-              tooltip: origin.source == OriginSource.gps ? '현재 위치로' : '내 지역으로',
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.primary,
-              elevation: 1,
-              onPressed: () => _recenter(origin),
-              child: const Icon(Icons.my_location_rounded),
-            ),
     );
   }
 }
@@ -433,7 +495,7 @@ class _PlaceList extends StatelessWidget {
         if (i == sorted.length) {
           return Padding(
             padding: const EdgeInsets.all(Gap.xl),
-            child: Text('좌표가 없는 물품은 지도와 이 목록에 나오지 않아요. 검색으로 찾을 수 있어요.',
+            child: Text('좌표가 없는 물품은 지도와 이 목록에 나오지 않아요.\n검색으로 찾을 수 있어요.',
                 textAlign: TextAlign.center, style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
           );
         }

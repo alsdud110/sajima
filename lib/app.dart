@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.dart';
+import 'core/ui/motion.dart';
 import 'data/models.dart';
 import 'features/detail/detail_screen.dart';
 import 'features/favorites/favorites_screen.dart';
@@ -13,12 +14,16 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/settings/settings_screen.dart';
 
+// go_router가 MaterialApp을 감지하지 못하면 전환 없는 페이지를 쓴다(iOS 스와이프 뒤로 가기도 사라짐).
+// 쌓이는 화면은 MaterialPage로 못 박는다.
+Page<void> _page(GoRouterState s, Widget child) => MaterialPage<void>(key: s.pageKey, child: child);
+
 final appRouter = GoRouter(
   initialLocation: '/',
   // 첫 실행이면 온보딩부터
   redirect: (_, state) => !OnboardingGate.done && state.matchedLocation != '/onboarding' ? '/onboarding' : null,
   routes: [
-    GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+    GoRoute(path: '/onboarding', pageBuilder: (_, s) => _page(s, const OnboardingScreen())),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
@@ -30,27 +35,36 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/search',
-      builder: (_, state) {
+      pageBuilder: (_, state) {
         final q = state.uri.queryParameters;
-        return SearchScreen(
-          initialQuery: q['q'],
-          initialFreeOnly: q['free'] == '1',
-          initialSort: SearchSort.values.where((s) => s.name == q['sort']).firstOrNull,
+        return _page(
+          state,
+          SearchScreen(
+            initialQuery: q['q'],
+            initialFreeOnly: q['free'] == '1',
+            initialSort: SearchSort.values.where((s) => s.name == q['sort']).firstOrNull,
+          ),
         );
       },
     ),
     GoRoute(
       path: '/category/:id',
-      builder: (_, state) => SearchScreen(
-        key: ValueKey('cat-${state.pathParameters['id']}'),
-        initialCategory: state.pathParameters['id'],
+      pageBuilder: (_, state) => _page(
+        state,
+        SearchScreen(
+          key: ValueKey('cat-${state.pathParameters['id']}'),
+          initialCategory: state.pathParameters['id'],
+        ),
       ),
     ),
     GoRoute(
       path: '/item/:id',
-      builder: (_, state) => DetailScreen(
-        id: state.pathParameters['id']!,
-        preview: state.extra is RentalItem ? state.extra as RentalItem : null,
+      pageBuilder: (_, state) => _page(
+        state,
+        DetailScreen(
+          id: state.pathParameters['id']!,
+          preview: state.extra is RentalItem ? state.extra as RentalItem : null,
+        ),
       ),
     ),
   ],
@@ -74,6 +88,13 @@ class SajimaApp extends StatelessWidget {
   }
 }
 
+const _tabs = [
+  (Icons.home_outlined, Icons.home_rounded, '홈'),
+  (Icons.map_outlined, Icons.map_rounded, '지도'),
+  (Icons.favorite_border_rounded, Icons.favorite_rounded, '찜'),
+  (Icons.settings_outlined, Icons.settings_rounded, '설정'),
+];
+
 class _Shell extends StatelessWidget {
   const _Shell({required this.shell});
   final StatefulNavigationShell shell;
@@ -87,13 +108,14 @@ class _Shell extends StatelessWidget {
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
           onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: '홈'),
-            NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map_rounded), label: '지도'),
-            NavigationDestination(
-                icon: Icon(Icons.favorite_border_rounded), selectedIcon: Icon(Icons.favorite_rounded), label: '찜'),
-            NavigationDestination(
-                icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings_rounded), label: '설정'),
+          destinations: [
+            for (final (i, (off, on, label)) in _tabs.indexed)
+              NavigationDestination(
+                // icon·selectedIcon 둘 다 SpringPop이라 상태가 이어져, 선택되는 순간 튀어 오른다
+                icon: SpringPop(active: false, child: Icon(off)),
+                selectedIcon: SpringPop(active: shell.currentIndex == i, child: Icon(on)),
+                label: label,
+              ),
           ],
         ),
       ),
