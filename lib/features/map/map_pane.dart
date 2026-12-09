@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -165,6 +166,7 @@ class _TileMapPaneState extends State<_TileMapPane> {
 // 패키지 0.2.2 Android 구현 기준 주의점:
 //  - getViewportBounds 는 위경도가 아닌 화면 픽셀을 돌려준다 → 모서리를 fromScreenPoint(물리 px)로 바꿔 쓴다.
 //  - moveCamera 는 중심+줌만 지원한다(경계 맞춤 없음) → 화면 맞춤 줌은 fitZoom 으로 직접 계산한다.
+//  - iOS 는 toScreenPoint 가 늘 null, 스타일 level 기본값이 11(그 아래 줌에선 마커가 안 보임) → level 0 을 준다.
 //  - 마커 글자 위치를 정하기 어려워 숫자까지 그린 이미지를 스타일로 등록한다.
 
 const _originId = 'origin';
@@ -295,17 +297,26 @@ class _KakaoMapPaneState extends State<_KakaoMapPane> with WidgetsBindingObserve
       if (center == null || zoom == null) return;
       // fromScreenPoint 는 패키지 버그로 Android 에서 늘 실패한다(Dart 는 {dx,dy}, Android 는 {point:{dx,dy}} 를 기대).
       // toScreenPoint 로 중심과 그 동쪽 한 점을 화면에 찍어 배율을 구하고, 화면 모서리를 메르카토르로 되돌린다.
-      const dLng = 0.01;
-      final p0 = await c.toScreenPoint(position: center);
-      final p1 = await c.toScreenPoint(
-          position: km.LatLng(latitude: center.latitude, longitude: center.longitude + dLng));
-      if (p0 == null || p1 == null || !mounted) return;
-      final m0 = mercator(center.latitude, center.longitude);
-      final pxPerMerc = (p1.dx - p0.dx) / (mercator(center.latitude, center.longitude + dLng).dx - m0.dx);
-      if (!pxPerMerc.isFinite || pxPerMerc <= 0) return;
-      (double, double) at(Offset screen) => inverseMercator(m0 + (screen - p0) / pxPerMerc);
-      final (north, west) = at(Offset.zero);
-      final (south, east) = at(Offset(_size.width * _dpr, _size.height * _dpr));
+      final double north, west, south, east;
+      if (Platform.isIOS) {
+        // iOS 구현은 반대로 toScreenPoint 가 늘 null 이고 fromScreenPoint(논리 pt)가 된다.
+        final nw = await c.fromScreenPoint(point: Offset.zero);
+        final se = await c.fromScreenPoint(point: Offset(_size.width, _size.height));
+        if (nw == null || se == null || !mounted) return;
+        (north, west, south, east) = (nw.latitude, nw.longitude, se.latitude, se.longitude);
+      } else {
+        const dLng = 0.01;
+        final p0 = await c.toScreenPoint(position: center);
+        final p1 = await c.toScreenPoint(
+            position: km.LatLng(latitude: center.latitude, longitude: center.longitude + dLng));
+        if (p0 == null || p1 == null || !mounted) return;
+        final m0 = mercator(center.latitude, center.longitude);
+        final pxPerMerc = (p1.dx - p0.dx) / (mercator(center.latitude, center.longitude + dLng).dx - m0.dx);
+        if (!pxPerMerc.isFinite || pxPerMerc <= 0) return;
+        (double, double) at(Offset screen) => inverseMercator(m0 + (screen - p0) / pxPerMerc);
+        (north, west) = at(Offset.zero);
+        (south, east) = at(Offset(_size.width * _dpr, _size.height * _dpr));
+      }
       final view = MapView(
         lat: center.latitude,
         lng: center.longitude,
@@ -382,7 +393,7 @@ class _KakaoMapPaneState extends State<_KakaoMapPane> with WidgetsBindingObserve
     if (_styles.contains(id)) return;
     final bytes = await paint();
     await _c!.registerMarkerStyles(styles: [
-      km.MarkerStyle(styleId: id, perLevels: [km.MarkerPerLevelStyle.fromBytes(bytes: bytes)]),
+      km.MarkerStyle(styleId: id, perLevels: [km.MarkerPerLevelStyle.fromBytes(bytes: bytes, level: 0)]),
     ]);
     _styles.add(id);
   }
