@@ -2,7 +2,7 @@
 
 공공기관(주민센터·도서관 등) 대여 물품을 찾는 Flutter 앱. 슬로건 "사지 말고, 빌려 쓰세요."
 데이터: 공유누리 API → Supabase Edge Function `sajima-collect`가 수집 → 앱은 PostgREST RPC로 조회.
-배포 절차·검증 이력·남은 일은 `README.md`, 기획은 `PROJECT_PLAN.md`, 데이터 조사는 `DATA_REPORT.md`.
+배포 절차·검증 이력은 `README.md`, 남은 일은 이 파일 맨 아래, 기획은 `PROJECT_PLAN.md`, 데이터 조사는 `DATA_REPORT.md`.
 
 ## 명령
 
@@ -11,13 +11,19 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # models.dart(freezed) 수정 후
 flutter run                                                # 설정 없음 → 예시 데이터 모드
 flutter run --dart-define-from-file=config/app.json        # 실제 데이터
+flutter run --dart-define=PREVIEW=true                     # 미리보기: assets/preview/items.json (tool/preview_from_samples.ts 로 생성)
 flutter analyze                                            # 0건 유지
 flutter test                                               # 32개
 node --experimental-strip-types --test supabase/functions/sajima-collect/collect_test.ts  # 수집기 16개
+tool/record_flow.sh ios|android [출력.mp4]                  # 앱 삭제 → 첫 실행 전체 흐름 자동 조작 + 녹화
+flutter build appbundle --release --dart-define-from-file=config/app.json  # 스토어용 (업로드 키로 서명)
 ```
 
-에뮬레이터 확인: `flutter run -d emulator-5554` (Pixel_7_Pro_API_36, 1440×3120) 후
-`adb -s emulator-5554 exec-out screencap -p > <scratchpad>/x.png`, 탭은 `adb shell input tap x y`.
+- 시뮬레이터·에뮬레이터는 손으로 탭할 수 없다. 흐름 확인은 `tool/record_flow.sh`(`integration_test/full_flow_test.dart`),
+  화면 하나는 `xcrun simctl io booted screenshot x.png` / `adb exec-out screencap -p > x.png`.
+  Android 탭은 `adb shell input tap x y`가 된다(release 앱 확인용). adb는 `~/Library/Android/sdk/platform-tools/adb`.
+- 에뮬레이터: `Pixel_3a_API_34_extension_level_7_arm64-v8a`. 카카오맵 SDK는 ARM 전용.
+- iOS 시뮬레이터에 위치 권한 창이 걸려 안 닫히면 화면·녹화가 멈춘다 → `xcrun simctl shutdown <id> && xcrun simctl boot <id>`.
 
 ## 구조
 
@@ -28,8 +34,11 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 - `lib/core/ui/motion.dart`, `text_anim.dart` — 모션·텍스트 애니메이션(app-polish 스킬 재료).
 - `lib/features/*` — home, search(동의어 `synonyms.dart`), category, map(`map_pane.dart`: 카카오맵, 키 없으면 flutter_map 타일 지도 + `clustering.dart`), detail, favorites, settings, location, onboarding.
 - `lib/app.dart` — go_router. 첫 실행이면 `/onboarding`으로 redirect(`OnboardingGate`, prefs `onboarded.v1`).
-- `supabase/migrations/0001~0003`, `supabase/functions/sajima-collect/`(index·eshare·normalize·categorize·plan).
-- `tool/` — `verify_api.mjs`(키 받은 뒤 실제 응답 확인), `fill_cron.mjs`(0003 사본 생성), `screens_test.dart`.
+- `supabase/migrations/0001~0004`, `supabase/functions/sajima-collect/`(index·eshare·normalize·categorize·plan).
+- `tool/` — `verify_api.mjs`(실제 응답 확인), `fill_cron.mjs`(0003 사본 생성), `screens_test.dart`,
+  `preview_from_samples.ts`(공유누리 응답 JSON → 미리보기 데이터), `record_flow.sh`(첫 실행 흐름 녹화).
+- 카카오맵 플러그인(kakao_maps_flutter 0.2.2)은 플랫폼마다 버그가 다르다: Android는 `fromScreenPoint`, iOS는 `toScreenPoint`가 안 된다.
+  `map_pane.dart` 머리 주석에 정리. 인증 실패(키 해시 미등록)면 오류 없이 흰 지도만 나온다 → logcat `MapAuthException(401)`.
 
 ## 꼭 지킬 것
 
@@ -41,6 +50,9 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 - 사용자에게 보이는 오류는 일반화(`AppException.message`), 상세는 `debugPrint`로만.
 - 모르는 값을 지어내지 않는다: 요금 미상은 "요금 확인 필요", 대여 가능 여부는 항상 "기관 확인 필요"(실시간 재고 없음).
 - 커밋·푸시는 사용자가 요청할 때만.
+- Android 업로드 키: `~/.sajima-keys/sajima-upload.jks` + `android/key.properties`(둘 다 저장소 밖·gitignore). 없으면 release도 디버그 키로 서명.
+  카카오 키 해시는 서명 키마다 다르다. 등록된 것: 대표 PC 디버그, 이 맥 디버그(`AmKx+L85…`), 업로드 키(`vvt2kYoM…`).
+  새 PC에서 디버그 빌드로 지도를 보려면 그 PC의 디버그 키 해시를 추가해야 한다.
 
 ## 디자인 규칙
 
@@ -80,3 +92,17 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 - 위젯 테스트는 `SampleRepository(latency: Duration.zero)` 주입, `OnboardingGate.done`은 기본 true(온보딩 테스트만 false).
 - 애니메이션이 있는 화면은 `pumpAndSettle` 대신 `pump(100ms)` 반복. 스낵바가 남으면 마지막에 `pump(3s)`.
 - 문구를 바꾸면 `test/widget_test.dart` 기대값도 같이 바꾼다.
+
+## 남은 일 (2026-12-09 기준)
+
+- [x] 공유누리 인증키·서버 배포·첫 수집: 16,194건(무료 12,568, 좌표 16,103)
+- [x] 카카오맵 연동, iOS·Android 지도 마커 확인(`record_flow.sh` 둘 다 통과)
+- [x] Android 업로드 키 생성·release 서명·카카오 키 해시 등록(release APK로 지도 확인)
+- [ ] Play Console 첫 업로드 후 [앱 무결성 → 앱 서명 키] SHA-1을 카카오 키 해시로 추가(빠뜨리면 스토어 앱 지도가 흰 화면).
+      변환: `echo <SHA1 콜론 포함> | tr -d : | xxd -r -p | base64`
+- [ ] 지도 인증 실패 시 안내 없이 흰 화면 → "지도를 불러오지 못했어요" 또는 타일 지도로 대체할지 결정
+- [ ] 홈 빠른 검색 "카시트"는 전국 0건 → 다른 단어로 교체할지 결정
+- [ ] 상세 화면 정보가 빈약함(보증금·물품 소개). 실제 상세 응답 필드 연결 점검
+- [ ] 화면 전환 끊김(상세 로딩 교체·BlurInText) 점검
+- [ ] iOS 출시: Apple 서명·App Store 등록, 위치기반서비스 신고 여부 확인
+
