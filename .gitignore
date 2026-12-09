@@ -52,3 +52,7 @@ app.*.map.json
 !/config/*.example.json
 .env
 .env.*
+
+# 사지마: 미리보기 데이터 (tool/preview_from_samples.ts 산출물, 앱 번들에 들어가므로 커밋하지 않음)
+/docs/api_samples/
+/assets/preview/*.json

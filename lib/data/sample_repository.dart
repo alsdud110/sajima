@@ -6,14 +6,17 @@ import 'repository.dart';
 /// Supabase 설정이 없을 때만 쓰이며, 화면에 "예시 데이터" 배지가 항상 보인다.
 /// 기관·물품은 모두 가상이다. 실제 공유누리 데이터가 아니다.
 class SampleRepository implements RentalRepository {
-  SampleRepository({this.latency = const Duration(milliseconds: 250)});
+  /// [items]를 주면 가상 데이터 대신 그것을 쓴다 (미리보기 모드: tool/preview_from_samples.ts).
+  SampleRepository({this.latency = const Duration(milliseconds: 250), List<ItemDetail>? items})
+      : _items = items ?? _sample;
 
   final Duration latency;
+  final List<ItemDetail> _items;
 
   @override
   bool get isSample => true;
 
-  static final List<ItemDetail> _items = _build();
+  static final List<ItemDetail> _sample = _build();
 
   static List<ItemDetail> _build() {
     // (이름, 카테고리, 무료, 요금, 기관 index, 보증금 힌트, 키워드)
@@ -186,6 +189,7 @@ class SampleRepository implements RentalRepository {
     await Future<void>.delayed(latency);
     final m = <String, List<ItemDetail>>{};
     for (final d in _items) {
+      if (d.sido == null || d.sigungu == null || !d.hasCoords) continue; // 실제 데이터는 비어 있을 수 있다
       m.putIfAbsent('${d.sido}|${d.sigungu}', () => []).add(d);
     }
     return [
@@ -206,6 +210,6 @@ class SampleRepository implements RentalRepository {
         lastSyncedAt: null,
         itemCount: _items.length,
         freeCount: _items.where((d) => d.isFree == true).length,
-        withCoords: _items.length,
+        withCoords: _items.where((d) => d.hasCoords).length,
       );
 }

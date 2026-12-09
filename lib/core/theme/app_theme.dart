@@ -54,14 +54,15 @@ ThemeData buildAppTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.primarySoft,
-      height: 64,
+      indicatorColor: AppColors.primary,
+      indicatorShape: const StadiumBorder(),
+      height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => t(12, s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textMuted),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textMuted),
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : AppColors.textMuted),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -107,8 +108,10 @@ ThemeData buildAppTheme() {
       backgroundColor: AppColors.surface,
       selectedColor: AppColors.text,
       side: const BorderSide(color: AppColors.line),
-      labelStyle: text.labelMedium,
-      secondaryLabelStyle: text.labelMedium?.copyWith(color: Colors.white),
+      // M3 칩은 secondaryLabelStyle을 무시한다. 선택 시 흰 글자는 상태별 색으로 지정.
+      labelStyle: text.labelMedium?.copyWith(
+        color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : AppColors.text),
+      ),
       shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
       showCheckmark: false,

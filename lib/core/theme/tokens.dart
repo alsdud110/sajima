@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 
 /// 디자인 토큰. 화면 코드에 색·간격 리터럴을 쓰지 않는다.
 ///
-/// 방향: 주민센터 대여 장부와 물품 꼬리표 — 연녹 종이 바탕, 가는 선, 녹색 잉크,
-/// 라임 형광펜은 "무료"와 헤드라인 한 단어에만.
+/// 방향: 주민센터 대여 장부와 물품 꼬리표 — 아이보리 종이 바탕, 가는 선, 먹색 잉크,
+/// 인주(연한 주홍) 형광펜은 "무료"와 헤드라인 한 단어에만.
 abstract final class AppColors {
-  static const bg = Color(0xFFF8F9F5);
+  static const bg = Color(0xFFF7F5F0); // 아이보리 종이
   static const surface = Color(0xFFFFFFFF);
-  static const primary = Color(0xFF287A50);
-  static const primaryDark = Color(0xFF1D5C3C);
-  static const primarySoft = Color(0xFFE4F0E8);
-  static const accent = Color(0xFFD8F36A);
-  static const accentSoft = Color(0xFFF1FAD0);
-  static const text = Color(0xFF18221C);
-  static const textSub = Color(0xFF55625A);
-  static const textMuted = Color(0xFF7D8982);
-  static const line = Color(0xFFE5E9E2);
-  static const lineStrong = Color(0xFFD3D9CF);
-  static const skeleton = Color(0xFFEDF0EA);
-  static const tile = Color(0xFFEEF1EA); // 플레이스홀더·아이콘 바탕 (단일 중립색)
+  static const primary = Color(0xFF24272C); // 먹: 버튼·선택·핵심 숫자
+  static const primaryDark = Color(0xFF111316);
+  static const primarySoft = Color(0xFFECE9E2);
+  static const accent = Color(0xFFF5B5A1); // 인주 형광펜 (글자 아래 절반에만 칠하므로 연하게)
+  static const accentSoft = Color(0xFFFBE3DA);
+  static const text = Color(0xFF1C1E21);
+  static const textSub = Color(0xFF5B5E63);
+  static const textMuted = Color(0xFF85878B);
+  static const line = Color(0xFFE6E2DA);
+  static const lineStrong = Color(0xFFD5D0C6);
+  static const skeleton = Color(0xFFEEEBE4);
+  static const tile = Color(0xFFEFECE5); // 플레이스홀더·아이콘 바탕 (단일 중립색)
   static const warn = Color(0xFFA34B17); // 흰 바탕 AA 대비
   static const warnSoft = Color(0xFFFBEEE4);
   static const danger = Color(0xFFC0392B);

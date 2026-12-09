@@ -263,7 +263,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ? '무료만 보기를 끄면 더 많은 물품이 보여요'
                   : _radius != null
                       ? '거리 범위를 넓혀 보세요'
-                      : '다른 말로 찾아보세요. 예: 드릴 → 공구, 유모차 → 아기용품',
+                      : '다른 말로 찾아보세요.\n예: 드릴 → 공구, 유모차 → 아기용품',
               actionLabel: _freeOnly ? '무료만 보기 끄기' : (_radius != null ? '거리 전체로 보기' : null),
               onAction: () {
                 setState(() {

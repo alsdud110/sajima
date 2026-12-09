@@ -245,14 +245,14 @@ class _CategoryGrid extends StatelessWidget {
                 children: [
                   // 색 타일 대신 가는 선 하나 — 크롬은 조용하게
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 56,
+                    height: 56,
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       border: Border.all(color: AppColors.line),
                       borderRadius: BorderRadius.circular(Radii.field),
                     ),
-                    child: Icon(c.icon, color: AppColors.primary, size: 22),
+                    child: Icon(c.icon, color: AppColors.primary, size: 28),
                   ),
                   const SizedBox(height: Gap.s),
                   Text(c.label, style: tt.labelSmall?.copyWith(color: AppColors.text), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -353,7 +353,7 @@ class _NearbyFree extends ConsumerWidget {
                 ? const MessageView(
                     icon: Icons.inventory_2_outlined,
                     title: '가까운 무료 물품이 아직 없어요',
-                    body: '이 지역은 공유누리에 등록된 물품이 적어요. 지도에서 다른 지역을 둘러보세요.',
+                    body: '이 지역은 공유누리에 등록된 물품이 적어요.\n지도에서 다른 지역을 둘러보세요.',
                     compact: true,
                   )
                 : ListView.separated(

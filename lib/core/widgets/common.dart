@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/category/categories.dart';
+import '../config/env.dart';
 import '../theme/tokens.dart';
 
 /// 공식 이미지가 없을 때 쓰는 카테고리 플레이스홀더 (실물 사진처럼 보이지 않게 아이콘만, 단일 중립색).
@@ -60,7 +61,7 @@ class ItemThumb extends StatelessWidget {
   }
 }
 
-/// 시그니처: 라임 형광펜. 글자 아래쪽 절반에만 칠한다.
+/// 시그니처: 인주 형광펜. 글자 아래쪽 절반에만 칠한다.
 /// "무료"와 홈 헤드라인 한 단어에만 쓴다.
 class HighlightText extends StatelessWidget {
   const HighlightText(this.text, {super.key, required this.style});
@@ -170,7 +171,7 @@ class SampleBadge extends StatelessWidget {
         children: [
           Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.warn, shape: BoxShape.circle)),
           const SizedBox(width: Gap.xs + Gap.xxs),
-          Text('예시 데이터', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.warn)),
+          Text(Env.preview ? '미리보기' : '예시 데이터', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.warn)),
         ],
       ),
     );

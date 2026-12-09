@@ -63,6 +63,10 @@ test("categorize: 키워드 우선, 없으면 원본 분류", () => {
   assert.equal(categorize("이름만있는물건", [], "020600"), "baby");
   assert.equal(categorize("이름만있는물건", [], null), "etc");
   assert.equal(categorize("물건", ["텐트"], null), "camping"); // 검색태그도 본다
+  // 원본 분류가 엉뚱한 물품 (공유누리 실측: 육아용품 분류의 AED 등)
+  assert.equal(categorize("자동심장충격기(AED)", [], "020600"), "living");
+  assert.equal(categorize("민원인용 팩스", [], "020800"), "digital");
+  assert.equal(categorize("양수기", [], "020199"), "farm");
 });
 
 test("findPhone: 지역번호까지 있는 번호만", () => {

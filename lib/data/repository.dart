@@ -55,7 +55,7 @@ class SupabaseRepository implements RentalRepository {
           e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout;
       throw AppException(
-        offline ? '인터넷 연결을 확인해 주세요' : '정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요',
+        offline ? '인터넷 연결을 확인해 주세요' : '정보를 불러오지 못했어요.\n잠시 후 다시 시도해 주세요',
         offline: offline,
       );
     }

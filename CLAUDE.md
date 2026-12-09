@@ -12,7 +12,7 @@ dart run build_runner build --delete-conflicting-outputs   # models.dart(freezed
 flutter run                                                # 설정 없음 → 예시 데이터 모드
 flutter run --dart-define-from-file=config/app.json        # 실제 데이터
 flutter analyze                                            # 0건 유지
-flutter test                                               # 31개
+flutter test                                               # 32개
 node --experimental-strip-types --test supabase/functions/sajima-collect/collect_test.ts  # 수집기 16개
 ```
 
@@ -44,11 +44,11 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 
 ## 디자인 규칙
 
-방향: 주민센터 대여 장부·물품 꼬리표. 연녹 종이 바탕(`bg #F8F9F5`), 가는 선, 녹색 잉크(`primary #287A50`).
+방향: 주민센터 대여 장부·물품 꼬리표. 아이보리 종이 바탕(`bg #F7F5F0`), 가는 선, 먹색 잉크(`primary #24272C`).
 
 - 화면 코드에 색·간격 리터럴 금지 → `AppColors`, `Gap`, `Radii`, `tabular` 사용. 간격은 4의 배수(작은 컨트롤 안 2px만 예외).
-- 라임 형광펜(`accent #D8F36A`, `HighlightText`/`MarkerHighlight`)은 **"무료"와 헤드라인 "빌려"에만**.
-- 녹색(primary)은 버튼·선택·핵심 숫자에만. 거리 등 메타 정보는 `textSub`/`textMuted`.
+- 인주 형광펜(`accent #F5B5A1`, `HighlightText`/`MarkerHighlight`)은 **"무료"와 헤드라인 "빌려"에만**.
+- 먹색(primary)은 버튼·선택·핵심 숫자에만. 거리 등 메타 정보는 `textSub`/`textMuted`.
 - 글꼴 Pretendard, 굵기 600 이하. 숫자는 `fontFeatures: tabular`.
 - 카드 대신 hairline(`AppColors.line`), 그림자·그라데이션·이모지 금지. 카테고리 아이콘은 단색 중립(무지개색 금지).
 - 시그니처 순간: 상세 화면 "대여 꼬리표" 카드(펀치 구멍 + 점선 절취선). 다른 곳에 남발하지 않는다.

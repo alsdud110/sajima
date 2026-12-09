@@ -30,6 +30,9 @@ abstract final class Motion {
 }
 
 OverlayEntry? _snackEntry;
+
+/// 스낵바·토스트 공통 위치: 하단 탭바(68) 바로 위.
+double _aboveTabBar(BuildContext context) => MediaQuery.paddingOf(context).bottom + 84;
 OverlayEntry? _toastEntry;
 
 /// 아래에서 올라왔다 짧게 사라지는 스낵바.
@@ -51,7 +54,7 @@ void showAppSnack(BuildContext context, String message) {
           return Positioned(
             left: AppSpace.lg,
             right: AppSpace.lg,
-            bottom: MediaQuery.paddingOf(context).bottom + 84,
+            bottom: _aboveTabBar(context),
             child: SlideTransition(
               position: Tween(begin: const Offset(0, 1.6), end: Offset.zero).animate(curved),
               child: _Pill(message: message, dark: true),
@@ -77,12 +80,12 @@ void showAppToast(BuildContext context, String message) {
           entry.remove();
           if (_toastEntry == entry) _toastEntry = null;
         },
-        builder: (anim) => Positioned.fill(
+        builder: (anim) => Positioned(
+          left: AppSpace.lg,
+          right: AppSpace.lg,
+          bottom: _aboveTabBar(context),
           child: IgnorePointer(
-            child: Align(
-              alignment: const Alignment(0, 0.35),
-              child: FadeTransition(opacity: anim, child: _Pill(message: message, dark: false)),
-            ),
+            child: FadeTransition(opacity: anim, child: _Pill(message: message, dark: false)),
           ),
         ),
       ));
