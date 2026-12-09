@@ -17,6 +17,8 @@ flutter test                                               # 32개
 node --experimental-strip-types --test supabase/functions/sajima-collect/collect_test.ts  # 수집기 16개
 tool/record_flow.sh ios|android [출력.mp4]                  # 앱 삭제 → 첫 실행 전체 흐름 자동 조작 + 녹화
 LOCATION=deny tool/record_flow.sh ios|android x.mp4 integration_test/region_flow_test.dart  # 권한 거부 → 지역 고르기 흐름
+DEV=<시뮬 id> SHOTS=build/store/ios_6.9 tool/record_flow.sh ios x.mp4 integration_test/store_shots_test.dart  # 스토어 스크린샷 6장(상태 표시줄 9:41)
+python3 tool/store_marketing.py                            # 캡처 + 홍보 문구 → build/store/upload/<기기>/01~05.png
 flutter build appbundle --release --dart-define-from-file=config/app.json  # 스토어용 (업로드 키로 서명)
 ```
 
@@ -24,6 +26,9 @@ flutter build appbundle --release --dart-define-from-file=config/app.json  # 스
   화면 하나는 `xcrun simctl io booted screenshot x.png` / `adb exec-out screencap -p > x.png`.
   Android 탭은 `adb shell input tap x y`가 된다(release 앱 확인용). adb는 `~/Library/Android/sdk/platform-tools/adb`.
 - 에뮬레이터: `Pixel_3a_API_34_extension_level_7_arm64-v8a`. 카카오맵 SDK는 ARM 전용.
+- 스토어 스크린샷 규격(2026-12 확인): App Store 필수 iPhone 6.3"(iPhone 17 Pro 1206×2622)·iPad 13"(2064×2752), 6.9"(1320×2868)도 넣는다. 알파 채널 금지.
+  Play 휴대전화는 9:16(Pixel 3a에 `adb shell wm size 1080x1920`), 태블릿은 AVD `Tablet10_9x16`. 그래픽 이미지 1024×500 별도 필요.
+  갓 부팅한 에뮬레이터는 네트워크가 안 붙어 있을 수 있다 → `adb shell svc wifi enable`.
 - iOS 시뮬레이터에 위치 권한 창이 걸려 안 닫히면 화면·녹화가 멈춘다 → `xcrun simctl shutdown <id> && xcrun simctl boot <id>`.
 
 ## 구조

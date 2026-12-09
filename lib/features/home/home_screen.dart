@@ -269,7 +269,7 @@ class _CategoryGrid extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Gap.page - Gap.xs, Gap.xxl, Gap.page - Gap.xs, 0),
       child: GridView.count(
-        crossAxisCount: 5,
+        crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 10 : 5, // 태블릿은 한 줄(5칸이면 칸이 너무 커진다)
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: Gap.xs,
