@@ -16,6 +16,7 @@ flutter analyze                                            # 0건 유지
 flutter test                                               # 32개
 node --experimental-strip-types --test supabase/functions/sajima-collect/collect_test.ts  # 수집기 16개
 tool/record_flow.sh ios|android [출력.mp4]                  # 앱 삭제 → 첫 실행 전체 흐름 자동 조작 + 녹화
+LOCATION=deny tool/record_flow.sh ios|android x.mp4 integration_test/region_flow_test.dart  # 권한 거부 → 지역 고르기 흐름
 flutter build appbundle --release --dart-define-from-file=config/app.json  # 스토어용 (업로드 키로 서명)
 ```
 
