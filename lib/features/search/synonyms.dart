@@ -59,4 +59,4 @@ List<String> relatedTerms(List<String> expanded) =>
     expanded.length <= 1 ? const [] : expanded.skip(1).take(4).toList();
 
 /// 홈의 "자주 찾는 검색어".
-const popularSearches = ['드릴', '텐트', '유모차', '사다리', '카시트', '휠체어', '빔프로젝터', '예초기', '고압세척기', '캠핑의자'];
+const popularSearches = ['드릴', '텐트', '유모차', '사다리', '그늘막', '휠체어', '빔프로젝터', '예초기', '고압세척기', '캠핑의자'];

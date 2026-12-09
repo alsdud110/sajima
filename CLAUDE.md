@@ -84,7 +84,7 @@ flutter build appbundle --release --dart-define-from-file=config/app.json  # 스
 
 스낵바 = 내 행동의 결과(찜 추가·해제, 입력 누락), 토스트 = 가벼운 상태 알림(새로 고침). 액션 버튼(실행 취소 등) 없음.
 텍스트 애니메이션(`text_anim.dart`)은 한 화면에 1~2개. 지금 쓰는 곳: 홈 슬로건(LineStagger+MarkerHighlight)·검색창(WordRotator),
-상세 제목(BlurInText)·"기관 확인 필요"(UnderlineDraw), 지도 개수(FlipText)·로딩(ShimmerText), 검색 개수(CountUpText)·카테고리 제목(SplitLetters),
+상세 제목(BlurInText, 요약 없이 들어올 때만. 목록에서 오면 끊겨 보여 생략)·"기관 확인 필요"(UnderlineDraw), 지도 개수(FlipText)·로딩(ShimmerText), 검색 개수(CountUpText)·카테고리 제목(SplitLetters),
 찜·설정 개수(CountUpText), 스플래시(TypewriterMark "사지마."), 온보딩(WaveText·TypewriterText·UnderlineDraw).
 
 ## 테스트 메모
@@ -100,9 +100,9 @@ flutter build appbundle --release --dart-define-from-file=config/app.json  # 스
 - [x] Android 업로드 키 생성·release 서명·카카오 키 해시 등록(release APK로 지도 확인)
 - [ ] Play Console 첫 업로드 후 [앱 무결성 → 앱 서명 키] SHA-1을 카카오 키 해시로 추가(빠뜨리면 스토어 앱 지도가 흰 화면).
       변환: `echo <SHA1 콜론 포함> | tr -d : | xxd -r -p | base64`
-- [ ] 지도 인증 실패 시 안내 없이 흰 화면 → "지도를 불러오지 못했어요" 또는 타일 지도로 대체할지 결정
-- [ ] 홈 빠른 검색 "카시트"는 전국 0건 → 다른 단어로 교체할지 결정
-- [ ] 상세 화면 정보가 빈약함(보증금·물품 소개). 실제 상세 응답 필드 연결 점검
-- [ ] 화면 전환 끊김(상세 로딩 교체·BlurInText) 점검
+- [x] 지도 인증 실패 흰 화면: 플러그인이 오류를 Dart로 넘기지 않아 앱에서 감지 불가 → 코드 수정 안 함, 키 해시 등록으로 막는다
+- [x] 빠른 검색 "카시트"(전국 4건) → "그늘막"(80건). 빔프로젝터 15·고압세척기 13건도 적은 편
+- [x] 상세 정보: 보증금·대여 기간·대상·운영 시간은 API 명세에 없음(0%). 늘 비는 줄은 숨기고 한 줄 안내로
+- [x] 상세 전환 끊김: 로딩 중 목록 사진 바로 표시, 목록에서 오면 제목 애니메이션 생략
 - [ ] iOS 출시: Apple 서명·App Store 등록, 위치기반서비스 신고 여부 확인
 

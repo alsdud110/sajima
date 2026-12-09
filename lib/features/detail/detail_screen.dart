@@ -44,7 +44,7 @@ class DetailScreen extends ConsumerWidget {
                 body: '기관에서 공유를 끝냈거나 정보가 바뀌었을 수 있어요',
               ),
             )
-          : _Scaffold(id: id, summary: d.toSummary(), detail: d, child: _Body(d: d)),
+          : _Scaffold(id: id, summary: d.toSummary(), detail: d, child: _Body(d: d, animateTitle: preview == null)),
     );
   }
 }
@@ -114,7 +114,12 @@ class _Loading extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.xs, Gap.page, Gap.xxxl),
       children: [
         if (hasImage) ...[
-          LayoutBuilder(builder: (context, c) => Skeleton(height: c.maxWidth * 0.62, radius: Radii.card)),
+          // 목록에서 받아 둔 사진은 바로 보여 준다(캐시라 즉시 뜬다). 상세가 와도 같은 자리라 바뀌는 게 안 보인다.
+          LayoutBuilder(
+            builder: (context, c) => p?.imageUrl != null
+                ? ItemThumb(url: p!.imageUrl, category: p.category, size: c.maxWidth, height: c.maxWidth * 0.62, radius: Radii.card)
+                : Skeleton(height: c.maxWidth * 0.62, radius: Radii.card),
+          ),
           const SizedBox(height: Gap.xl),
         ],
         const Skeleton(width: 96, height: 16), // 카테고리
@@ -140,8 +145,11 @@ class _Loading extends StatelessWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.d});
+  const _Body({required this.d, this.animateTitle = true});
   final ItemDetail d;
+
+  /// 목록에서 들어오면 제목이 로딩 화면에 이미 떠 있다. 다시 흐려졌다 나타나면 끊겨 보여서 생략한다.
+  final bool animateTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -151,7 +159,7 @@ class _Body extends ConsumerWidget {
     final dist = origin != null && d.hasCoords ? distanceMeters(origin.lat, origin.lng, d.latitude!, d.longitude!) : null;
     final directions = directionsUrl(name: d.institutionName ?? d.name, lat: d.latitude, lng: d.longitude, address: d.address);
 
-    // API 에 없는 이용 정보는 줄마다 "기관 문의"를 반복하지 않고 한 줄로 모은다.
+    // 공유누리 API 에는 대여 기간·대상·운영 시간이 없다(전화도 설명 글에서 찾은 경우만). 있는 것만 보여 주고 나머지는 한 줄로.
     final info = [
       ('대여 기간', d.rentalPeriod, null),
       ('이용 대상', d.eligibility, null),
@@ -159,7 +167,6 @@ class _Body extends ConsumerWidget {
       ('문의 전화', d.phone, telUrl(d.phone)),
     ];
     final known = info.where((e) => e.$2 != null && e.$2!.isNotEmpty).toList();
-    final missing = info.where((e) => e.$2 == null || e.$2!.isEmpty).map((e) => e.$1).toList();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.xs, Gap.page, Gap.xxxl),
@@ -191,7 +198,10 @@ class _Body extends ConsumerWidget {
           ],
         ]),
         const SizedBox(height: Gap.s),
-        BlurInText(d.name, key: ValueKey(d.name), style: tt.headlineSmall!),
+        if (animateTitle)
+          BlurInText(d.name, key: ValueKey(d.name), style: tt.headlineSmall!)
+        else
+          Text(d.name, style: tt.headlineSmall),
         if (d.institutionName != null) ...[
           const SizedBox(height: Gap.xs),
           Text(d.institutionName!, style: tt.bodyMedium?.copyWith(color: AppColors.textSub)),
@@ -207,10 +217,10 @@ class _Body extends ConsumerWidget {
         const SizedBox(height: Gap.xs),
         for (final (label, value, tel) in known)
           _KV(label: label, value: value, onTap: tel == null ? null : () => openExternal(context, tel)),
-        if (missing.isNotEmpty)
+        if (known.length < info.length)
           Padding(
-            padding: const EdgeInsets.only(top: Gap.m),
-            child: Text('${missing.join(' · ')} 정보는 공유누리에 없어요.\n기관에 문의해 주세요', style: tt.bodySmall),
+            padding: EdgeInsets.only(top: known.isEmpty ? Gap.xs : Gap.m),
+            child: Text('대여 기간·이용 시간 같은 조건은 기관에 문의해요', style: tt.bodySmall),
           ),
 
         // 위치
@@ -281,11 +291,12 @@ class _RentalTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final fee = formatFee(isFree: d.isFree, fee: d.rentalFee);
+    // 보증금은 API 에 없다. 설명 글에 언급이 있을 때만 줄을 보여 준다.
     final deposit = d.deposit != null
         ? formatWon(d.deposit!)
         : d.hasDepositHint
             ? '있음 · 아래 설명 참고'
-            : '정보 없음 · 기관 확인';
+            : null;
     return Semantics(
       container: true,
       label: '대여 정보',
@@ -314,7 +325,7 @@ class _RentalTag extends StatelessWidget {
               const SizedBox(height: Gap.xl),
               const _Perforation(),
               const SizedBox(height: Gap.l),
-              _KV(label: '보증금', value: deposit, emphasize: d.deposit != null || d.hasDepositHint, dense: true),
+              if (deposit != null) _KV(label: '보증금', value: deposit, emphasize: true, dense: true),
               _KV(
                 label: '대여 가능 여부',
                 value: d.usePossible == false ? '현재 개방 중지' : '기관 확인 필요',
