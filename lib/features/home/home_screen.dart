@@ -8,6 +8,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/item_card.dart';
 import '../../core/widgets/state_views.dart';
 import '../../core/ui/motion.dart';
+import '../../core/ui/splash.dart';
 import '../../core/ui/text_anim.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
@@ -123,7 +124,10 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.m, Gap.xs, 0),
       child: Row(
         children: [
-          Text('사지마', style: tt.titleLarge?.copyWith(color: AppColors.primary)),
+          // 스플래시처럼 마침표까지. 스플래시가 걷힌 뒤에 글자가 흩어졌다 모인다(카테고리 제목과 같은 애니메이션).
+          SplitLetters('사지마.',
+              style: tt.titleLarge!.copyWith(color: AppColors.primary),
+              delay: SplashGate.remaining + const Duration(milliseconds: 150)),
           if (sample) ...[const SizedBox(width: Gap.m), const SampleBadge()],
           const Spacer(),
           TextButton.icon(

@@ -15,6 +15,15 @@ class SplashGate extends StatefulWidget {
   /// main 에서만 켠다. 위젯 테스트는 꺼진 채로 앱을 바로 쓴다.
   static bool play = false;
 
+  /// 스플래시가 다 걷히는 시각. 그 뒤에 재생해야 보이는 애니메이션(앱바 워드마크)이 기다린다.
+  static DateTime goneAt = DateTime.now();
+
+  /// 지금부터 스플래시가 걷힐 때까지 남은 시간(이미 걷혔으면 0).
+  static Duration get remaining {
+    final d = goneAt.difference(DateTime.now());
+    return d.isNegative ? Duration.zero : d;
+  }
+
   @override
   State<SplashGate> createState() => _SplashGateState();
 }
@@ -35,6 +44,7 @@ class _SplashGateState extends State<SplashGate> {
     _visible = _mounted = SplashGate.play;
     if (_visible) {
       SplashGate.play = false; // 한 번만
+      SplashGate.goneAt = DateTime.now().add(_hold + _fade + const Duration(milliseconds: 100)); // 첫 프레임 여유
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() => _started = true);
         _timer = Timer(_hold, _hide);

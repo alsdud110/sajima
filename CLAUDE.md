@@ -86,7 +86,7 @@ flutter build appbundle --release --dart-define-from-file=config/app.json  # 스
 스낵바 = 내 행동의 결과(찜 추가·해제, 입력 누락), 토스트 = 가벼운 상태 알림(새로 고침). 액션 버튼(실행 취소 등) 없음.
 텍스트 애니메이션(`text_anim.dart`)은 한 화면에 1~2개. 지금 쓰는 곳: 홈 슬로건(LineStagger+MarkerHighlight)·검색창(WordRotator),
 상세 제목(BlurInText, 요약 없이 들어올 때만. 목록에서 오면 끊겨 보여 생략)·"기관 확인 필요"(UnderlineDraw), 지도 개수(FlipText)·로딩(ShimmerText), 검색 개수(CountUpText)·카테고리 제목(SplitLetters),
-찜·설정 개수(CountUpText), 스플래시(TypewriterMark "사지마."), 온보딩(WaveText·TypewriterText·UnderlineDraw).
+찜·설정 개수(CountUpText), 스플래시(TypewriterMark "사지마."), 홈 앱바(SplitLetters "사지마.", 스플래시가 걷힌 뒤), 온보딩(WaveText·TypewriterText·UnderlineDraw).
 
 ## 테스트 메모
 
