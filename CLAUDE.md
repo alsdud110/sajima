@@ -23,10 +23,10 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 
 - `lib/data/` — `repository.dart`(Supabase RPC, dio) / `sample_repository.dart`(가상 데이터) / `providers.dart`.
   `Env.hasBackend`가 거짓이면 예시 모드로 돌고 화면에 "예시 데이터" 배지가 붙는다.
-- `lib/core/config/env.dart` — `--dart-define-from-file`로 들어오는 값. 앱에는 Supabase URL·publishable 키만.
+- `lib/core/config/env.dart` — `--dart-define-from-file`로 들어오는 값. 앱에는 Supabase URL·publishable 키, 카카오 네이티브 앱 키(`KAKAO_NATIVE_APP_KEY`, 공개용)만.
 - `lib/core/theme/tokens.dart` — 색·간격·반경·글자 토큰. `app_theme.dart` — Material 테마.
 - `lib/core/ui/motion.dart`, `text_anim.dart` — 모션·텍스트 애니메이션(app-polish 스킬 재료).
-- `lib/features/*` — home, search(동의어 `synonyms.dart`), category, map(flutter_map + `clustering.dart`), detail, favorites, settings, location, onboarding.
+- `lib/features/*` — home, search(동의어 `synonyms.dart`), category, map(`map_pane.dart`: 카카오맵, 키 없으면 flutter_map 타일 지도 + `clustering.dart`), detail, favorites, settings, location, onboarding.
 - `lib/app.dart` — go_router. 첫 실행이면 `/onboarding`으로 redirect(`OnboardingGate`, prefs `onboarded.v1`).
 - `supabase/migrations/0001~0003`, `supabase/functions/sajima-collect/`(index·eshare·normalize·categorize·plan).
 - `tool/` — `verify_api.mjs`(키 받은 뒤 실제 응답 확인), `fill_cron.mjs`(0003 사본 생성), `screens_test.dart`.
@@ -48,6 +48,7 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 
 - 화면 코드에 색·간격 리터럴 금지 → `AppColors`, `Gap`, `Radii`, `tabular` 사용. 간격은 4의 배수(작은 컨트롤 안 2px만 예외).
 - 인주 형광펜(`accent #F5B5A1`, `HighlightText`/`MarkerHighlight`)은 **"무료"와 헤드라인 "빌려"에만**.
+- 진한 인주색(`heart #D9442B`)은 **찜한 하트에만**. 하단 탭의 찜 아이콘은 다른 탭처럼 먹색.
 - 먹색(primary)은 버튼·선택·핵심 숫자에만. 거리 등 메타 정보는 `textSub`/`textMuted`.
 - 글꼴 Pretendard, 굵기 600 이하. 숫자는 `fontFeatures: tabular`.
 - 카드 대신 hairline(`AppColors.line`), 그림자·그라데이션·이모지 금지. 카테고리 아이콘은 단색 중립(무지개색 금지).
@@ -66,12 +67,13 @@ node --experimental-strip-types --test supabase/functions/sajima-collect/collect
 | 바텀시트 | `showAppSheet` | 아래에서 슬라이드, 배경 fade로 어두워짐 |
 | 좋아요 | `SpringPop` | Scale + Spring |
 | 로딩 | `LinearSpinner` | Linear 일정 속도 회전 |
+| 내용 로딩 | `Skeleton` | 실제 화면 모양의 회색 자리 + 왼→오 빛(shimmer). 장식 그라데이션 금지의 예외 |
 | 제목·순서 | `LineStagger` | 한 줄씩 순서대로 |
 
 스낵바 = 내 행동의 결과(찜 추가·해제, 입력 누락), 토스트 = 가벼운 상태 알림(새로 고침). 액션 버튼(실행 취소 등) 없음.
 텍스트 애니메이션(`text_anim.dart`)은 한 화면에 1~2개. 지금 쓰는 곳: 홈 슬로건(LineStagger+MarkerHighlight)·검색창(WordRotator),
 상세 제목(BlurInText)·"기관 확인 필요"(UnderlineDraw), 지도 개수(FlipText)·로딩(ShimmerText), 검색 개수(CountUpText)·카테고리 제목(SplitLetters),
-찜·설정 개수(CountUpText), 온보딩(WaveText·TypewriterText·UnderlineDraw).
+찜·설정 개수(CountUpText), 스플래시(TypewriterMark "사지마."), 온보딩(WaveText·TypewriterText·UnderlineDraw).
 
 ## 테스트 메모
 

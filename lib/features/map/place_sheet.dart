@@ -59,7 +59,7 @@ class _PlaceSheet extends ConsumerWidget {
                 const Spacer(),
                 if (dir != null)
                   OutlinedButton.icon(
-                    onPressed: () => openExternal(context, dir),
+                    onPressed: () => openDirections(context, dir, lat: place.latitude, lng: place.longitude),
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
                     icon: const Icon(Icons.directions_rounded, size: 18),
                     label: const Text('길찾기'),

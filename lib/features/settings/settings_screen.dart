@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/state_views.dart';
 import '../../data/providers.dart';
 import '../location/location_controller.dart';
 import '../location/region_picker.dart';
@@ -119,7 +120,7 @@ class SettingsScreen extends ConsumerWidget {
                     Text(sample ? '건' : '건 (무료 ${s.freeCount}건)', style: st),
                   ]);
                 },
-                loading: () => const Text('확인 중'),
+                loading: () => const Align(alignment: Alignment.centerLeft, child: Skeleton(width: 180, height: 12)),
                 error: (_, _) => const Text('확인하지 못했어요'),
               ),
               // 위 '출처' 줄처럼 18px 아이콘을 오른쪽 끝에 맞추고, 줄 전체를 누르게 한다

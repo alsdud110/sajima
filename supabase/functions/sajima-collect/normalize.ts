@@ -353,7 +353,8 @@ export function rowFromDetail(r: Raw): ItemRow | null {
     eligibility: null,
     operating_hours: null,
     phone: findPhone(description, caution, usage),
-    image_url: safeUrl(r.bnrImgFileUrlAddr) ?? safeUrl(r.imgFileUrlAddr),
+    // 실제 상세 응답은 bnrImgFileUrl(2026-12 확인). 명세 표기 bnrImgFileUrlAddr도 받아 둔다.
+    image_url: safeUrl(r.bnrImgFileUrl) ?? safeUrl(r.bnrImgFileUrlAddr) ?? safeUrl(r.imgFileUrlAddr),
     reservation_url: safeUrl(r.instUrlAddr) ?? safeUrl(r.dtlUrlAddr),
     description,
     caution,

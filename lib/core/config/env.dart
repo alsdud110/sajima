@@ -12,6 +12,12 @@ abstract final class Env {
     defaultValue: '© OpenStreetMap contributors',
   );
 
+  /// 카카오 디벨로퍼스 "사지마" 앱의 네이티브 앱 키. 패키지명·키 해시로 사용처가 묶이는 공개용 키다.
+  /// 비어 있으면(예시 모드·테스트) 카카오맵 대신 [mapTileUrl] 타일 지도를 쓴다.
+  static const kakaoNativeAppKey = String.fromEnvironment('KAKAO_NATIVE_APP_KEY');
+
+  static bool get hasKakaoMap => kakaoNativeAppKey.length >= 20 && !kakaoNativeAppKey.contains('<');
+
   /// `--dart-define=PREVIEW=true`: assets/preview/items.json(공유누리 응답 변환본)으로 화면을 본다.
   static const preview = bool.fromEnvironment('PREVIEW');
 
@@ -19,5 +25,5 @@ abstract final class Env {
       supabaseUrl.startsWith('https://') && !supabaseUrl.contains('<') && supabaseAnonKey.length > 20;
 
   static const appVersion = '1.0.0';
-  static const userAgentPackage = 'kr.sajima.sajima';
+  static const userAgentPackage = 'com.sajima.app';
 }

@@ -36,27 +36,29 @@ SQL은 Docker `postgis/postgis:16-3.4`에서 검증했습니다. nagado 대역 �
 
 | 사지마가 만드는 것 | 이름 |
 |---|---|
-| 테이블 | `sajima_items`, `sajima_sync_runs` |
+| 테이블 | `sajima_items`, `sajima_sync_runs`, `sajima_list_cursor` |
 | 앱용 RPC | `sajima_search_items`, `sajima_map_places`, `sajima_place_items`, `sajima_item_detail`, `sajima_region_list`, `sajima_data_status` |
-| 수집용 함수 | `sajima_collect_apply_list`, `sajima_collect_detail_missing`, `sajima_trigger_collect` |
+| 수집용 함수 | `sajima_collect_claim_list`, `sajima_collect_seen_page`, `sajima_collect_finish_list`, `sajima_collect_end_list_page`, `sajima_collect_mark_pending`, `sajima_collect_detail_missing`, `sajima_trigger_collect` (0001의 `sajima_collect_apply_list`는 더 안 씀) |
 | Edge Function | `sajima-collect` (nagado의 `collect`와 별개) |
 | Function Secrets | `SAJIMA_ESHARE_API_KEY`, `SAJIMA_COLLECT_SECRET` |
 | Vault / cron | `sajima_collect_url`, `sajima_collect_secret` / 작업 `sajima-collect` |
 
 확장 기능(postgis, pg_trgm, pg_cron, pg_net)은 `if not exists`라 이미 있으면 그대로 둔다. 없던 postgis·pg_trgm은 새로 켜진다.
 
-1. **SQL Editor**: `supabase/migrations/0001_init.sql` → `0002_rpc.sql` 순서로 실행. 여러 번 실행해도 안전하다.
+1. **SQL Editor**: `supabase/migrations/0001_init.sql` → `0002_rpc.sql` 순서로 실행. 여러 번 실행해도 안전하다. (0003 다음에 `0004_chunked_collect.sql`도 실행)
 2. **Edge Functions → Deploy a new function → 이름 `sajima-collect`**: `supabase/functions/sajima-collect/`의 `index.ts`, `eshare.ts`, `normalize.ts`, `categorize.ts`, `plan.ts` 5개를 올린다(테스트 파일 제외). **Verify JWT 끄기.**
 3. **Edge Functions → Secrets**: `SAJIMA_ESHARE_API_KEY`(공유누리 인증키), `SAJIMA_COLLECT_SECRET`(16자 이상 무작위)
 4. `0003_cron.sql`의 `<PROJECT_REF>`(nagado 프로젝트 ref)와 `<SAJIMA_COLLECT_SECRET>`을 바꿔 SQL Editor에서 실행(원본 파일에는 저장하지 않는다).
    `node tool/fill_cron.mjs`를 실행하면 비밀값을 만들어 `.env.sajima`에 저장하고, 값을 채운 사본 `build/sajima/0003_cron.local.sql`을 만든다(둘 다 커밋되지 않는다). 같은 `SAJIMA_COLLECT_SECRET`을 3번 Secrets에 넣는다.
-5. 첫 동기화: `select public.sajima_trigger_collect(true);`
+5. `0004_chunked_collect.sql` 실행(수집을 1페이지·300건 단위로 나누고 cron을 1분마다로 바꾼다. Edge Function CPU 한도 대응).
+6. 첫 동기화: `select public.sajima_trigger_collect(true);`
    - 결과: `select id, list_ok, ok, counts, errors from sajima_sync_runs order by id desc limit 3;`
-   - 상세는 15분마다 최대 4,000건씩 채워져 처음 전체(약 15,500건)까지 1시간쯤 걸린다.
-6. 앱의 `config/app.json`에는 nagado 프로젝트의 URL·publishable 키를 넣는다(nagado의 `config/supabase.json`과 같은 값).
+   - 목록은 1분에 1페이지(17페이지, 약 17분), 상세는 1분에 300건(약 55분)씩 채워진다. 진행 위치: `select * from sajima_list_cursor;`
+7. 앱의 `config/app.json`에는 nagado 프로젝트의 URL·publishable 키를 넣는다(nagado의 `config/supabase.json`과 같은 값).
 
 ## 남은 일
 
-- [ ] 공유누리 인증키 수령 → `verify_api.mjs`로 `amt1`/`amt2` 의미·좌표 필드 확정 → `normalize.ts`의 `FIELD_MAP` 수정
+- [x] 공유누리 인증키 수령·실제 응답 확인(2026-12-09): 16,193건, 좌표 99.4%, 이미지 97.8%. 상세 응답에 `amt1`/`amt2` 없음 → 유료 물품 요금은 "요금 확인 필요". 상세 이미지 필드는 `bnrImgFileUrl`
 - [ ] 위 배포 후 실제 데이터로 앱 확인
-- [ ] 출시 전: 지도 타일을 VWorld로 교체(`MAP_TILE_URL`), 앱 아이콘·스플래시, iOS 빌드(macOS 필요), 위치기반서비스 신고 여부 확인
+- [ ] 카카오맵: 카카오 디벨로퍼스 앱(패키지 `com.sajima.app`, 키 해시 등록, 카카오맵 사용 ON) → `config/app.json`에 `KAKAO_NATIVE_APP_KEY`. 키가 없으면 타일 지도로 돈다
+- [ ] 출시 전: 릴리스 키 해시를 카카오에 추가, 앱 아이콘·스플래시, iOS 빌드(macOS 필요), 위치기반서비스 신고 여부 확인

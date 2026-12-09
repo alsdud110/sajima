@@ -83,6 +83,9 @@ create index if not exists sajima_sync_runs_list_idx on public.sajima_sync_runs 
 alter table public.sajima_items enable row level security;
 alter table public.sajima_sync_runs enable row level security;
 revoke all on public.sajima_items, public.sajima_sync_runs from anon, authenticated;
+-- 수집 Edge Function(service_role)용. 새 프로젝트는 자동 부여가 없을 수 있어 명시한다.
+grant select, insert, update, delete on public.sajima_items, public.sajima_sync_runs to service_role;
+grant usage, select on sequence public.sajima_sync_runs_id_seq to service_role;
 
 -- ---------- 수집 함수 전용 (service_role 만) ----------
 

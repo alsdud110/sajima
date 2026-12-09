@@ -83,7 +83,7 @@ class _Scaffold extends ConsumerWidget {
               icon: SpringPop(
                 active: fav,
                 child: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    color: fav ? AppColors.primary : AppColors.text),
+                    color: fav ? AppColors.heart : AppColors.text),
               ),
               onPressed: () {
                 final saved = ref.read(favoritesProvider.notifier).toggle(summary!);
@@ -105,16 +105,35 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 실제 상세(_Body)와 같은 자리·크기로 그려서, 다 받아지면 그 자리에 그대로 내용이 들어온다.
     final p = preview;
+    final tt = Theme.of(context).textTheme;
+    final hasImage = p == null || p.imageUrl != null;
     return ListView(
-      padding: const EdgeInsets.all(Gap.page),
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.xs, Gap.page, Gap.xxxl),
       children: [
+        if (hasImage) ...[
+          LayoutBuilder(builder: (context, c) => Skeleton(height: c.maxWidth * 0.62, radius: Radii.card)),
+          const SizedBox(height: Gap.xl),
+        ],
+        const Skeleton(width: 96, height: 16), // 카테고리
         const SizedBox(height: Gap.s),
-        if (p != null) Text(p.name, style: Theme.of(context).textTheme.headlineSmall) else const Skeleton(width: 200, height: 24),
-        const SizedBox(height: Gap.l),
-        const Skeleton(width: 140),
-        const SizedBox(height: Gap.xl),
-        const Skeleton(height: 160, radius: Radii.card),
+        if (p != null) Text(p.name, style: tt.headlineSmall) else const Skeleton(width: 220, height: 28),
+        const SizedBox(height: Gap.xs),
+        if (p?.institutionName != null)
+          Text(p!.institutionName!, style: tt.bodyMedium?.copyWith(color: AppColors.textSub))
+        else
+          const Skeleton(width: 160, height: 18),
+        const SizedBox(height: AppSpace.xl),
+        const Skeleton(height: 188, radius: Radii.card), // 대여 꼬리표
+        const SizedBox(height: Gap.xxl),
+        const Skeleton(width: 72, height: 18), // 이용 정보
+        const SizedBox(height: Gap.m),
+        for (final w in const [220.0, 180.0, 200.0]) ...[
+          Skeleton(width: w, height: 14),
+          const SizedBox(height: Gap.m),
+        ],
       ],
     );
   }
@@ -215,7 +234,7 @@ class _Body extends ConsumerWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
-              onPressed: () => openExternal(context, directions),
+              onPressed: () => openDirections(context, directions, lat: d.latitude, lng: d.longitude),
               icon: const Icon(Icons.directions_outlined, size: 18),
               label: const Text('길찾기'),
             ),

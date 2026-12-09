@@ -1,4 +1,4 @@
--- 사지마 0003: 15분마다 collect 호출 (목록은 함수가 하루 1회만 받는다).
+-- 사지마 0003: 1분마다 collect 호출 (목록은 함수가 하루 1회만 받는다).
 -- nagado 프로젝트에 함께 배포한다. 사지마의 모든 객체는 sajima_ 접두어를 쓰고 nagado 객체는 건드리지 않는다.
 -- 실행 전 아래 두 값을 바꾼다:
 --   <PROJECT_REF>     : Supabase 프로젝트 ref (대시보드 URL 의 그 값)
@@ -37,7 +37,7 @@ end $$;
 revoke all on function public.sajima_trigger_collect(boolean) from public, anon, authenticated;
 
 select cron.unschedule(jobid) from cron.job where jobname = 'sajima-collect';
-select cron.schedule('sajima-collect', '*/15 * * * *', $$ select public.sajima_trigger_collect(false); $$);
+select cron.schedule('sajima-collect', '* * * * *', $$ select public.sajima_trigger_collect(false); $$);
 
 -- 수동 실행 (첫 동기화 등):
 --   select public.sajima_trigger_collect(true);
