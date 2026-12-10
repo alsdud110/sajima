@@ -20,6 +20,7 @@ LOCATION=deny tool/record_flow.sh ios|android x.mp4 integration_test/region_flow
 DEV=<시뮬 id> SHOTS=build/store/ios_6.9 tool/record_flow.sh ios x.mp4 integration_test/store_shots_test.dart  # 스토어 스크린샷 6장(상태 표시줄 9:41)
 python3 tool/store_marketing.py                            # 캡처 + 홍보 문구 → build/store/upload/<기기>/01~05.png
 flutter build appbundle --release --dart-define-from-file=config/app.json  # 스토어용 (업로드 키로 서명)
+flutter build ipa --release --dart-define-from-file=config/app.json        # TestFlight. pubspec 빌드 번호(+N)를 올려야 업로드된다
 ```
 
 - 시뮬레이터·에뮬레이터는 손으로 탭할 수 없다. 흐름 확인은 `tool/record_flow.sh`(`integration_test/full_flow_test.dart`),
@@ -110,5 +111,11 @@ flutter build appbundle --release --dart-define-from-file=config/app.json  # 스
 - [x] 빠른 검색 "카시트"(전국 4건) → "그늘막"(80건). 빔프로젝터 15·고압세척기 13건도 적은 편
 - [x] 상세 정보: 보증금·대여 기간·대상·운영 시간은 API 명세에 없음(0%). 늘 비는 줄은 숨기고 한 줄 안내로
 - [x] 상세 전환 끊김: 로딩 중 목록 사진 바로 표시, 목록에서 오면 제목 애니메이션 생략
-- [ ] iOS 출시: Apple 서명·App Store 등록, 위치기반서비스 신고 여부 확인
+- [x] 스토어 이미지: `store/<기기>/01~05.png`(홍보 문구 포함 업로드용), `store/play_feature_1024x500.png`. 다시 만들기는 `tool/store_marketing.py`
+- [x] 앱 소개·개인정보 처리방침: `docs/`(GitHub Pages) → https://alsdud110.github.io/sajima/ , /privacy/
+- [x] App Store Connect 앱 생성(Apple ID 6845282667, SKU sajima, 대한민국만, 무료, 4+), 설명·키워드·개인정보 설문(카카오맵 SDK "기타 데이터"만), TestFlight 내부 그룹 "내부"
+- [x] iPhone 17 Pro 실기기 지도 탭 튕김: 넓은 색역(P3)에서 마커 PNG가 16비트라 카카오 SDK가 abort → Info.plist `FLTEnableWideGamut=false`, 빌드 1.0.0(2)
+- [ ] App Store: 심사 연락처 전화번호, 콘텐츠 권한(예), 스크린샷·실기기 녹화 첨부 후 심사 제출(대표)
+- [ ] Play Console: 앱 만들기 선언 체크(대표) → 스토어 등록정보·앱 콘텐츠 설문·내부 테스트 AAB 업로드
+- [ ] iOS 위치기반서비스 신고 여부 확인
 
