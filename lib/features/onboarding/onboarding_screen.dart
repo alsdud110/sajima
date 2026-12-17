@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../core/widgets/common.dart';
@@ -178,7 +179,7 @@ class _IntroPage extends StatelessWidget {
           Text(' 쓰세요.', style: tt.displaySmall),
         ]),
         const SizedBox(height: Gap.xl),
-        Text('주민센터·도서관 같은 공공기관이 빌려주는 물품을\n한곳에서 찾아요', style: tt.bodyLarge?.copyWith(color: AppColors.textSub)),
+        Text(keepAll('주민센터·도서관 같은 공공기관이 빌려주는 물품을 한곳에서 찾아요'), style: tt.bodyLarge?.copyWith(color: AppColors.textSub)),
         const SizedBox(height: Gap.s),
         Text('공구, 캠핑, 육아, 행사용품, 농기계까지', style: tt.bodyMedium?.copyWith(color: AppColors.textMuted)),
       ]),
@@ -198,7 +199,8 @@ class _CheckPage extends StatelessWidget {
       UnderlineDraw('기관에 확인해요', style: tt.displaySmall!, color: AppColors.primary, delay: const Duration(milliseconds: 380)),
       const SizedBox(height: Gap.xl),
       Text(
-        '사지마는 공유누리(행정안전부)에 등록된 정보를 보여 줘요.\n실시간 재고는 없어서 예약 전에 기관에 꼭 확인해 주세요.',
+        // 문장마다 줄을 바꾸고, 문장 안에서는 단어 단위로만 접힌다
+        keepAll('사지마는 공유누리(행정안전부)에 등록된 정보를 보여 줘요.\n실시간 재고는 없어서 예약 전에 기관에 꼭 확인해 주세요.'),
         style: tt.bodyLarge?.copyWith(color: AppColors.textSub),
       ),
       const SizedBox(height: Gap.xxl),
@@ -236,7 +238,7 @@ class _RegionPage extends StatelessWidget {
         child: TypewriterText('어디 근처에서\n빌릴까요', style: tt.displaySmall!, delay: const Duration(milliseconds: 200)),
       ),
       const SizedBox(height: Gap.xl),
-      Text('가까운 무료 물품부터 보여 드려요.\n위치는 이 기기에만 저장돼요.', style: tt.bodyLarge?.copyWith(color: AppColors.textSub)),
+      Text(keepAll('가까운 무료 물품부터 보여 드려요.\n위치는 이 기기에만 저장돼요.'), style: tt.bodyLarge?.copyWith(color: AppColors.textSub)),
     ]);
   }
 }

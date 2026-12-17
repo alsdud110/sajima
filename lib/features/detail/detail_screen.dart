@@ -8,6 +8,7 @@ import '../../core/links.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../data/models.dart';
@@ -220,7 +221,7 @@ class _Body extends ConsumerWidget {
         if (known.length < info.length)
           Padding(
             padding: EdgeInsets.only(top: known.isEmpty ? Gap.xs : Gap.m),
-            child: Text('대여 기간·이용 시간 같은 조건은 기관에 문의해요', style: tt.bodySmall),
+            child: Text(keepAll('대여 기간·이용 시간 같은 조건은 기관에 문의해요'), style: tt.bodySmall),
           ),
 
         // 위치
@@ -233,11 +234,11 @@ class _Body extends ConsumerWidget {
           if (dist != null) DistanceTag(text: formatDistance(dist)),
         ]),
         const SizedBox(height: Gap.s),
-        Text(d.address ?? '주소 정보가 없어요.\n기관에 문의해 주세요', style: tt.bodyMedium),
+        Text(keepAll(d.address ?? '주소 정보가 없어요.\n기관에 문의해 주세요'), style: tt.bodyMedium),
         if (!d.hasCoords && d.address != null)
           Padding(
             padding: const EdgeInsets.only(top: Gap.xs),
-            child: Text('좌표가 없어 지도와 거리 계산에서는 빠져 있어요', style: tt.labelSmall),
+            child: Text(keepAll('좌표가 없어 지도와 거리 계산에서는 빠져 있어요'), style: tt.labelSmall),
           ),
         if (directions != null) ...[
           const SizedBox(height: Gap.m),
@@ -320,7 +321,7 @@ class _RentalTag extends StatelessWidget {
               if (d.isFree != true && d.rentalFee != null && !d.feeVerified)
                 Padding(
                   padding: const EdgeInsets.only(top: Gap.xs),
-                  child: Text('금액 기준(1일·1회)은 기관에 확인해 주세요', style: tt.labelSmall),
+                  child: Text(keepAll('금액 기준(1일·1회)은 기관에 확인해 주세요'), style: tt.labelSmall),
                 ),
               const SizedBox(height: Gap.xl),
               const _Perforation(),

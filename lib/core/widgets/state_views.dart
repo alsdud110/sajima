@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/repository.dart';
 import '../theme/tokens.dart';
+import '../ui/keep_all.dart';
 
 /// 스켈레톤: 실제 화면 모양의 회색 자리 + 왼쪽에서 오른쪽으로 지나가는 옅은 빛(인스타·페이스북식).
 /// 빛의 위치는 화면 좌표와 시계로 정해서, 한 화면의 여러 상자가 한 줄기 빛처럼 같이 지나간다.
@@ -162,10 +163,10 @@ class MessageView extends StatelessWidget {
           children: [
             Icon(icon, color: AppColors.textMuted, size: 28),
             const SizedBox(height: Gap.m),
-            Text(title, style: tt.titleMedium, textAlign: TextAlign.center),
+            Text(keepAll(title), style: tt.titleMedium, textAlign: TextAlign.center),
             if (body != null) ...[
               const SizedBox(height: Gap.s),
-              Text(body!, style: tt.bodySmall, textAlign: TextAlign.center),
+              Text(keepAll(body!), style: tt.bodySmall, textAlign: TextAlign.center),
             ],
             if (actionLabel != null) ...[
               const SizedBox(height: Gap.xl),

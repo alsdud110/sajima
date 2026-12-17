@@ -5,6 +5,7 @@ import '../../core/config/env.dart';
 import '../../core/format.dart';
 import '../../core/links.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../core/widgets/common.dart';
@@ -62,10 +63,10 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(width: Gap.s),
                   Expanded(
                     child: Text(
-                      Env.preview
+                      keepAll(Env.preview
                           ? '공유누리 응답 샘플로 만든 미리보기예요.\n전체 데이터가 아니고, 서버 검색도 거치지 않아요.'
                           : '지금은 서버가 연결되지 않아 가상의 예시 데이터를 보여 주고 있어요.\n'
-                              '실제 대여 정보가 아니에요.',
+                              '실제 대여 정보가 아니에요.'),
                       style: tt.bodySmall?.copyWith(color: AppColors.textSub),
                     ),
                   ),
@@ -77,11 +78,11 @@ class SettingsScreen extends ConsumerWidget {
               leading: Icon(origin?.source == OriginSource.gps ? Icons.my_location_rounded : Icons.place_outlined,
                   color: AppColors.textSub),
               title: Text(origin?.label ?? '아직 정하지 않았어요'),
-              subtitle: Text(origin == null
+              subtitle: Text(keepAll(origin == null
                   ? '지역을 정하면 가까운 물품을 먼저 보여 드려요'
                   : origin.source == OriginSource.gps
                       ? '현재 위치 기준'
-                      : '등록된 물품 위치의 가운데에서 거리를 재요'),
+                      : '등록된 물품 위치의 가운데에서 거리를 재요')),
               trailing: const Text('변경'),
               onTap: () => showRegionPicker(context),
             ),
@@ -89,7 +90,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.gps_fixed_rounded, color: AppColors.textSub),
               title: const Text('현재 위치로 다시 찾기'),
-              subtitle: const Text('위치 권한을 거부해도 지역을 골라 쓸 수 있어요'),
+              subtitle: Text(keepAll('위치 권한을 거부해도 지역을 골라 쓸 수 있어요')),
               onTap: () async {
                 final r = await ref.read(originProvider.notifier).useCurrentLocation();
                 if (context.mounted) {
@@ -131,10 +132,10 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             const Divider(indent: Gap.l, endIndent: Gap.l),
-            const ListTile(
-              leading: Icon(Icons.info_outline_rounded, color: AppColors.textSub),
-              title: Text('대여 가능 여부'),
-              subtitle: Text('실시간 재고는 제공되지 않아요.\n예약 전에 기관에 꼭 확인해 주세요.'),
+            ListTile(
+              leading: const Icon(Icons.info_outline_rounded, color: AppColors.textSub),
+              title: const Text('대여 가능 여부'),
+              subtitle: Text(keepAll('실시간 재고는 제공되지 않아요.\n예약 전에 기관에 꼭 확인해 주세요.')),
             ),
           ]),
           group('앱 정보', [
@@ -164,7 +165,7 @@ class SettingsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(Gap.page + 4, Gap.xl, Gap.page, 0),
             child: Text(
-              '사지마는 공공기관의 물품 대여 정보를 모아 보여 주는 앱이에요.\n예약·결제는 각 기관 공식 페이지에서 진행돼요.',
+              keepAll('사지마는 공공기관의 물품 대여 정보를 모아 보여 주는 앱이에요.\n예약·결제는 각 기관 공식 페이지에서 진행돼요.'),
               style: tt.labelSmall?.copyWith(color: AppColors.textMuted),
             ),
           ),

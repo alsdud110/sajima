@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../core/widgets/common.dart';
@@ -460,7 +461,7 @@ class _Suggestions extends ConsumerWidget {
         const SizedBox(height: Gap.xxl),
         Text('행정 용어를 몰라도 괜찮아요', style: tt.titleSmall),
         const SizedBox(height: 4),
-        Text('‘드릴’로 찾으면 전동드릴·충전드릴·임팩드릴까지 함께 찾아 드려요', style: tt.bodySmall),
+        Text(keepAll('‘드릴’로 찾으면 전동드릴·충전드릴·임팩드릴까지 함께 찾아 드려요'), style: tt.bodySmall),
       ],
     );
   }
