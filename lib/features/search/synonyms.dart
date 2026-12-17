@@ -1,3 +1,5 @@
+import '../../core/ui/keep_all.dart';
+
 /// 한글 동의어·유사어 사전.
 /// 사용자가 행정 용어를 몰라도 찾을 수 있도록, 검색어를 펼쳐 서버에 함께 보낸다.
 /// 그룹 안의 어떤 말을 입력해도(또는 그 말을 포함하면) 그룹 전체로 펼친다.
@@ -49,7 +51,7 @@ String _compact(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s·.,()\[\]\-
 
 /// 검색어 → [입력한 말, 동의어...] (중복 제거, 최대 12개).
 List<String> expandQuery(String query) {
-  final q = query.trim();
+  final q = stripKeepAll(query).trim();
   if (q.isEmpty) return const [];
   final cq = _compact(q);
   final out = <String>[q];

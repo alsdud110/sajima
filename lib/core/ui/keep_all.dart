@@ -15,3 +15,6 @@ String keepAll(String text) {
 }
 
 bool _isBreak(String ch) => ch == ' ' || ch == '\n' || ch == '\t';
+
+/// [keepAll]이 넣은 줄바꿈 금지 문자를 뺀다. 화면에서 복사해 붙여 넣은 글(검색어 등)에 섞여 들어올 수 있다.
+String stripKeepAll(String text) => text.replaceAll('\u2060', '');

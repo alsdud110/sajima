@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models.dart';
@@ -108,7 +109,7 @@ class _RegionPickerState extends ConsumerState<RegionPicker> {
                       ListTile(
                         contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
                         title: Text(e.key, style: tt.titleSmall),
-                        subtitle: e.value < 200 ? Text('등록된 물품이 적은 지역이에요', style: tt.labelSmall) : null,
+                        subtitle: e.value < 200 ? Text(keepAll('등록된 물품이 적은 지역이에요'), style: tt.labelSmall) : null,
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

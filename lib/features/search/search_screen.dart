@@ -97,7 +97,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _run() async {
-    final q = _text.text.trim();
+    final q = stripKeepAll(_text.text).trim(); // 화면 글을 복사해 붙여 넣으면 줄바꿈 금지 문자가 섞여 온다
     if (q.length > 30) _text.text = q.substring(0, 30); // 서버도 30자로 자르지만 입력부터 제한
     _terms = expandQuery(_text.text);
     if (q.isNotEmpty) ref.read(recentSearchesProvider.notifier).add(q);
@@ -298,11 +298,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 Wrap(crossAxisAlignment: WrapCrossAlignment.end, children: [
                   CountUpText(value: _total, key: ValueKey(_total), style: tt.titleSmall!.copyWith(color: AppColors.primary)),
                   Text('건', style: tt.titleSmall),
-                  if (origin == null) Text('  · 지역을 정하면 가까운 순으로 볼 수 있어요', style: tt.bodySmall),
+                  if (origin == null) Text(keepAll('  · 지역을 정하면 가까운 순으로 볼 수 있어요'), style: tt.bodySmall),
                 ]),
                 if (related.isNotEmpty) ...[
                   const SizedBox(height: Gap.xs),
-                  Text('${related.join(' · ')}도 함께 찾았어요', style: tt.bodySmall),
+                  Text(keepAll('${related.join(' · ')}도 함께 찾았어요'), style: tt.bodySmall),
                 ],
               ],
             ),
@@ -313,7 +313,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           if (_items.length < _total) return const SizedBox(height: 60);
           return Padding(
             padding: const EdgeInsets.all(Gap.xl),
-            child: Text('대여 가능 여부는 각 기관에 확인해 주세요',
+            child: Text(keepAll('대여 가능 여부는 각 기관에 확인해 주세요'),
                 textAlign: TextAlign.center, style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
           );
         }

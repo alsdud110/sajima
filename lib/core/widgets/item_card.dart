@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models.dart';
 import '../format.dart';
 import '../theme/tokens.dart';
+import '../ui/keep_all.dart';
 import 'common.dart';
 
 void openItem(BuildContext context, RentalItem item) => context.push('/item/${item.id}', extra: item);
@@ -35,7 +36,7 @@ class ItemRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.name, style: tt.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(keepAll(item.name), style: tt.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
                   if (place.isNotEmpty) ...[
                     const SizedBox(height: Gap.xs),
                     Text(place, style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -83,7 +84,7 @@ class ItemTile extends StatelessWidget {
           children: [
             ItemThumb(url: item.imageUrl, category: item.category, size: width, height: width * 0.75, radius: Radii.small),
             const SizedBox(height: Gap.m),
-            Text(item.name, style: tt.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(keepAll(item.name), style: tt.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: Gap.xxs),
             Text(item.institutionName ?? '', style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: Gap.s),

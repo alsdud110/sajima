@@ -181,7 +181,7 @@ class _IntroPage extends StatelessWidget {
         const SizedBox(height: Gap.xl),
         Text(keepAll('주민센터·도서관 같은 공공기관이 빌려주는 물품을 한곳에서 찾아요'), style: tt.bodyLarge?.copyWith(color: AppColors.textSub)),
         const SizedBox(height: Gap.s),
-        Text('공구, 캠핑, 육아, 행사용품, 농기계까지', style: tt.bodyMedium?.copyWith(color: AppColors.textMuted)),
+        Text(keepAll('공구, 캠핑, 육아, 행사용품, 농기계까지'), style: tt.bodyMedium?.copyWith(color: AppColors.textMuted)),
       ]),
     ]);
   }

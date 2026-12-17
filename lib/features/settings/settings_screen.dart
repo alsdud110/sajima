@@ -103,7 +103,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.account_balance_outlined, color: AppColors.textSub),
               title: const Text('출처'),
-              subtitle: const Text('공유누리 공공개방자원 (행정안전부)'),
+              subtitle: Text(keepAll('공유누리 공공개방자원 (행정안전부)')),
               trailing: const Icon(Icons.open_in_new_rounded, size: 18),
               onTap: () => openExternal(context, 'https://www.eshare.go.kr'),
             ),
@@ -142,7 +142,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.map_outlined, color: AppColors.textSub),
               title: const Text('지도'),
-              subtitle: Text(Env.mapAttribution),
+              subtitle: Text(keepAll(Env.mapAttribution)),
             ),
             const Divider(indent: Gap.l, endIndent: Gap.l),
             ListTile(

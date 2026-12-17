@@ -200,9 +200,9 @@ class _Body extends ConsumerWidget {
         ]),
         const SizedBox(height: Gap.s),
         if (animateTitle)
-          BlurInText(d.name, key: ValueKey(d.name), style: tt.headlineSmall!)
+          BlurInText(keepAll(d.name), key: ValueKey(d.name), style: tt.headlineSmall!)
         else
-          Text(d.name, style: tt.headlineSmall),
+          Text(keepAll(d.name), style: tt.headlineSmall),
         if (d.institutionName != null) ...[
           const SizedBox(height: Gap.xs),
           Text(d.institutionName!, style: tt.bodyMedium?.copyWith(color: AppColors.textSub)),
@@ -257,8 +257,8 @@ class _Body extends ConsumerWidget {
             const SizedBox(height: Gap.xxl),
             Text(title, style: tt.titleSmall),
             const SizedBox(height: Gap.s),
-            // 평문으로만 표시 (HTML 렌더링하지 않음)
-            SelectableText(text, style: tt.bodyMedium?.copyWith(color: AppColors.textSub)),
+            // 평문으로만 표시 (HTML 렌더링하지 않음). 복사돼 검색창에 붙으면 stripKeepAll 로 걸러진다
+            SelectableText(keepAll(text), style: tt.bodyMedium?.copyWith(color: AppColors.textSub)),
           ],
 
         const SizedBox(height: Gap.xxl),
@@ -442,13 +442,13 @@ class _KV extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 96, child: Text(label, style: tt.bodySmall)),
+          SizedBox(width: 96, child: Text(keepAll(label), style: tt.bodySmall)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 onTap == null ? v : InkWell(onTap: onTap, child: v),
-                if (hint != null) Text(hint!, style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
+                if (hint != null) Text(keepAll(hint!), style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
               ],
             ),
           ),
