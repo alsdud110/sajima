@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart' as ll;
 
 import '../../core/config/env.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/ui/keep_all.dart';
 import '../../data/models.dart';
 import 'clustering.dart';
 
@@ -402,9 +403,9 @@ class _KakaoMapPaneState extends State<_KakaoMapPane> with WidgetsBindingObserve
   Widget build(BuildContext context) {
     _dpr = MediaQuery.devicePixelRatioOf(context);
     if (_error != null) {
-      return const ColoredBox(
+      return ColoredBox(
         color: AppColors.tile,
-        child: Center(child: Text('지도를 불러오지 못했어요')),
+        child: Center(child: Text(keepAll('지도를 불러오지 못했어요'))),
       );
     }
     return LayoutBuilder(builder: (context, box) {

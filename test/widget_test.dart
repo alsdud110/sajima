@@ -62,7 +62,7 @@ void main() {
     await _pump(tester);
     await tester.tap(find.text('드릴').first); // 자주 찾는 검색어
     await tester.pumpAndSettle();
-    expect(find.textContaining('도 함께 찾았어요'), findsOneWidget);
+    expect(find.textContaining(keepAll('도 함께 찾았어요')), findsOneWidget);
     expect(find.textContaining('드릴'), findsWidgets);
   });
 
