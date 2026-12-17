@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
 import '../theme/tokens.dart';
+import 'keep_all.dart';
 
 /// 모션 규칙 한 곳에 모음.
 ///
@@ -112,7 +113,7 @@ class _Pill extends StatelessWidget {
             // 스크린리더가 바로 읽도록
             child: Semantics(
               liveRegion: true,
-              child: Text(message, style: AppText.label.copyWith(color: dark ? Colors.white : AppColors.ink, fontSize: 14)),
+              child: Text(keepAll(message), style: AppText.label.copyWith(color: dark ? Colors.white : AppColors.ink, fontSize: 14)),
             ),
           ),
         ),

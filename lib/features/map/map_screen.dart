@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../core/widgets/common.dart';
@@ -420,7 +421,7 @@ class _PlaceList extends StatelessWidget {
         if (i == sorted.length) {
           return Padding(
             padding: const EdgeInsets.all(Gap.xl),
-            child: Text('좌표가 없는 물품은 지도와 이 목록에 나오지 않아요.\n검색으로 찾을 수 있어요.',
+            child: Text(keepAll('좌표가 없는 물품은 지도와 이 목록에 나오지 않아요.\n검색으로 찾을 수 있어요.'),
                 textAlign: TextAlign.center, style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
           );
         }

@@ -58,7 +58,7 @@ flutter build ipa --release --dart-define-from-file=config/app.json        # Tes
 - 모르는 값을 지어내지 않는다: 요금 미상은 "요금 확인 필요", 대여 가능 여부는 항상 "기관 확인 필요"(실시간 재고 없음).
 - 커밋·푸시는 사용자가 요청할 때만.
 - Android 업로드 키: `~/.sajima-keys/sajima-upload.jks` + `android/key.properties`(둘 다 저장소 밖·gitignore). 없으면 release도 디버그 키로 서명.
-  카카오 키 해시는 서명 키마다 다르다. 등록된 것: 대표 PC 디버그, 이 맥 디버그(`AmKx+L85…`), 업로드 키(`vvt2kYoM…`).
+  카카오 키 해시는 서명 키마다 다르다. 등록된 것: 대표 PC 디버그, 이 맥 디버그(`AmKx+L85…`), 업로드 키(`vvt2kYoM…`), Play 앱 서명 키(`vcFf/C2t…`).
   새 PC에서 디버그 빌드로 지도를 보려면 그 PC의 디버그 키 해시를 추가해야 한다.
 
 ## 디자인 규칙
@@ -73,6 +73,8 @@ flutter build ipa --release --dart-define-from-file=config/app.json        # Tes
 - 카드 대신 hairline(`AppColors.line`), 그림자·그라데이션·이모지 금지. 카테고리 아이콘은 단색 중립(무지개색 금지).
 - 시그니처 순간: 상세 화면 "대여 꼬리표" 카드(펀치 구멍 + 점선 절취선). 다른 곳에 남발하지 않는다.
 - 문구: 짧은 한 문장(라벨·버튼·스낵바·오류)은 마침표 없이, "-해요" 체, 느낌표 금지. 두 문장 이상인 문단만 마침표.
+- 줄이 접힐 수 있는 한글 문장은 `keepAll()`(`core/ui/keep_all.dart`)로 감싼다(단어 중간 줄바꿈 방지). 줄바꿈은 문장 사이에만 `\n`, 문장 안에 박지 않는다(글자 크기마다 달라짐).
+  `MessageView`·스낵바·토스트는 이미 적용돼 있다. 테스트에서 이 문구를 찾을 땐 `find.text(keepAll(...))`. 복사되는 `SelectableText`에는 쓰지 않는다.
 
 ## 모션 규칙 (사용자 지정)
 
@@ -105,7 +107,7 @@ flutter build ipa --release --dart-define-from-file=config/app.json        # Tes
 - [x] 공유누리 인증키·서버 배포·첫 수집: 16,194건(무료 12,568, 좌표 16,103)
 - [x] 카카오맵 연동, iOS·Android 지도 마커 확인(`record_flow.sh` 둘 다 통과)
 - [x] Android 업로드 키 생성·release 서명·카카오 키 해시 등록(release APK로 지도 확인)
-- [ ] Play Console 첫 업로드 후 [앱 무결성 → 앱 서명 키] SHA-1을 카카오 키 해시로 추가(빠뜨리면 스토어 앱 지도가 흰 화면).
+- [x] Play 앱 서명 키 SHA-1을 카카오 키 해시로 추가(`vcFf/C2t…`). 위치: Google Play로 보호됨 → Play 스토어 보호 → Play 앱 서명 관리 → 기존 키 SHA-1.
       변환: `echo <SHA1 콜론 포함> | tr -d : | xxd -r -p | base64`
 - [x] 지도 인증 실패 흰 화면: 플러그인이 오류를 Dart로 넘기지 않아 앱에서 감지 불가 → 코드 수정 안 함, 키 해시 등록으로 막는다
 - [x] 빠른 검색 "카시트"(전국 4건) → "그늘막"(80건). 빔프로젝터 15·고압세척기 13건도 적은 편

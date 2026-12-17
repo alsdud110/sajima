@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sajima/app.dart';
+import 'package:sajima/core/ui/keep_all.dart';
 import 'package:sajima/data/models.dart';
 import 'package:sajima/data/providers.dart';
 import 'package:sajima/data/sample_repository.dart';
@@ -72,7 +73,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '플라밍고');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.text('‘플라밍고’에 맞는 물품이 없어요'), findsOneWidget);
+    expect(find.text(keepAll('‘플라밍고’에 맞는 물품이 없어요')), findsOneWidget);
   });
 
   testWidgets('상세: 대여 가능 여부는 기관 확인 필요, 찜하면 찜 목록에 저장', (tester) async {

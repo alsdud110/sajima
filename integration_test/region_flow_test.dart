@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:sajima/core/ui/keep_all.dart';
 import 'package:sajima/core/widgets/item_card.dart';
 import 'package:sajima/main.dart' as app;
 
@@ -37,7 +38,7 @@ void main() {
     // 권한이 없으면 막지 않고 지역을 고르라고 안내한다
     // 스낵바는 900ms 만 떠 있고, 뜨는 시점은 권한 확인 속도(플랫폼)마다 다르다 → 뜰 때까지 짧게 확인
     await t.tap(find.text('현재 위치로 시작'));
-    final denied = find.textContaining('지역을 직접 골라 주세요');
+    final denied = find.textContaining(keepAll('지역을 직접 골라 주세요')); // 스낵바 문구는 keepAll 처리돼 있다
     for (var i = 0; i < 80 && denied.evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }

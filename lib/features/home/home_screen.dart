@@ -7,6 +7,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/item_card.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/ui/keep_all.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/splash.dart';
 import '../../core/ui/text_anim.dart';
@@ -320,7 +321,7 @@ class _SetupCard extends ConsumerWidget {
           children: [
             Text('어디 근처에서 빌릴까요', style: tt.titleMedium),
             const SizedBox(height: Gap.xs),
-            Text('지역을 정하면 가까운 무료 대여 물품부터 보여 드려요', style: tt.bodySmall),
+            Text(keepAll('지역을 정하면 가까운 무료 대여 물품부터 보여 드려요'), style: tt.bodySmall),
             const SizedBox(height: Gap.l),
             Row(
               children: [
@@ -468,7 +469,7 @@ class _SourceFooter extends ConsumerWidget {
         : '출처: 공유누리(행정안전부) · 마지막 갱신 ${formatSyncedAt(status?.lastSyncedAt)}';
     return Padding(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.xxl, Gap.page, Gap.xxxl),
-      child: Text(text, style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
+      child: Text(keepAll(text), style: tt.labelSmall?.copyWith(color: AppColors.textMuted)),
     );
   }
 }
