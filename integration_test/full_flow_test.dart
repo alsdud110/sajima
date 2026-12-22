@@ -68,5 +68,10 @@ void main() {
     await tapText(t, '찜', after: 2500);
     await tapText(t, '설정', after: 2500);
     await tapText(t, '홈', after: 1500);
+
+    // 위에서 연 드릴이 홈에 최근 본 물품으로 남는다
+    await t.ensureVisible(find.text('최근 본 물품'));
+    await wait(t, 2500);
+    expect(find.text('최근 본 물품'), findsOneWidget);
   });
 }

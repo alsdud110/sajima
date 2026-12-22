@@ -17,6 +17,7 @@ import '../category/categories.dart';
 import '../location/location_controller.dart';
 import '../location/region_picker.dart';
 import '../search/synonyms.dart';
+import 'recent_items.dart';
 
 class NearbyResult {
   const NearbyResult(this.items, this.radiusM, this.total);
@@ -99,6 +100,7 @@ class HomeScreen extends ConsumerWidget {
             const SliverToBoxAdapter(child: _Hero()),
             const SliverToBoxAdapter(child: _PopularChips()),
             const SliverToBoxAdapter(child: _CategoryGrid()),
+            const SliverToBoxAdapter(child: _RecentItems()),
             if (origin == null)
               const SliverToBoxAdapter(child: _SetupCard())
             else ...[
@@ -402,6 +404,37 @@ class _NearbyFree extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(width: Gap.l),
                     itemBuilder: (_, i) => ItemTile(item: d.items[i]),
                   ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 최근 본 물품 — 없으면 아무것도 그리지 않는다
+class _RecentItems extends ConsumerWidget {
+  const _RecentItems();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch(recentItemsProvider);
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          title: '최근 본 물품',
+          action: '지우기',
+          onAction: () => ref.read(recentItemsProvider.notifier).clear(),
+        ),
+        SizedBox(
+          height: 204,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: Gap.l),
+            itemBuilder: (_, i) => ItemTile(item: items[i]),
           ),
         ),
       ],

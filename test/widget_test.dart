@@ -7,7 +7,9 @@ import 'package:sajima/core/ui/keep_all.dart';
 import 'package:sajima/data/models.dart';
 import 'package:sajima/data/providers.dart';
 import 'package:sajima/data/sample_repository.dart';
+import 'package:sajima/core/widgets/item_card.dart';
 import 'package:sajima/features/favorites/favorites_controller.dart';
+import 'package:sajima/features/home/recent_items.dart';
 import 'package:sajima/features/onboarding/onboarding_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,6 +66,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining(keepAll('도 함께 찾았어요')), findsOneWidget);
     expect(find.textContaining('드릴'), findsWidgets);
+  });
+
+  testWidgets('검색 결과를 열면 홈에 최근 본 물품으로 남는다', (tester) async {
+    final c = await _pump(tester);
+    expect(find.text('최근 본 물품'), findsNothing);
+    await tester.tap(find.text('드릴').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ItemRow).first);
+    await tester.pump();
+    final first = c.read(recentItemsProvider).single;
+    final sp = await SharedPreferences.getInstance();
+    expect(sp.getString('recent_items.v1'), contains(first.id));
+    appRouter.go('/');
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('최근 본 물품'), findsOneWidget);
+    await tester.tap(find.text('지우기'));
+    await tester.pump();
+    expect(find.text('최근 본 물품'), findsNothing);
+    expect(sp.getString('recent_items.v1'), isNull);
   });
 
   testWidgets('검색 결과 없음 상태', (tester) async {

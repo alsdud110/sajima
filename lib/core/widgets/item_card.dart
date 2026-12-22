@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models.dart';
+import '../../features/home/recent_items.dart';
 import '../format.dart';
 import '../theme/tokens.dart';
 import '../ui/keep_all.dart';
 import 'common.dart';
 
-void openItem(BuildContext context, RentalItem item) => context.push('/item/${item.id}', extra: item);
+void openItem(BuildContext context, RentalItem item) {
+  ProviderScope.containerOf(context, listen: false).read(recentItemsProvider.notifier).add(item);
+  context.push('/item/${item.id}', extra: item);
+}
 
 /// 목록 한 줄 카드
 class ItemRow extends StatelessWidget {
