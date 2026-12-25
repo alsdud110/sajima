@@ -73,5 +73,16 @@ List<String> expandQuery(String query) {
 List<String> relatedTerms(List<String> expanded) =>
     expanded.length <= 1 ? const [] : expanded.skip(1).take(4).toList();
 
-/// 홈의 "자주 찾는 검색어".
-const popularSearches = ['드릴', '텐트', '유모차', '사다리', '그늘막', '휠체어', '빔프로젝터', '예초기', '고압세척기', '캠핑의자'];
+const _popular = ['드릴', '텐트', '유모차', '사다리', '그늘막', '휠체어', '빔프로젝터', '예초기', '고압세척기', '캠핑의자'];
+
+/// 홈의 "자주 찾는 검색어". 철마다 찾을 물품을 드릴 다음에 둔다(드릴은 녹화 테스트가 누른다).
+/// 단어는 실제 데이터에 20건 넘게 있는 것만(2026-12 확인).
+List<String> popularSearches([DateTime? now]) {
+  final seasonal = switch ((now ?? DateTime.now()).month) {
+    12 || 1 || 2 => const ['제설', '눈삽'],
+    3 || 4 || 5 => const ['자전거', '손수레', '분무기'],
+    6 || 7 || 8 => const ['그늘막', '구명조끼', '파라솔'],
+    _ => const ['예초기', '송풍기', '전기톱'],
+  };
+  return {_popular.first, ...seasonal, ..._popular}.toList();
+}

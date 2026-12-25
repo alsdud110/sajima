@@ -457,7 +457,7 @@ class _Suggestions extends ConsumerWidget {
         ],
         Text('자주 찾는 검색어', style: tt.titleSmall),
         const SizedBox(height: Gap.m),
-        chips(popularSearches),
+        chips(popularSearches()),
         const SizedBox(height: Gap.xxl),
         Text('행정 용어를 몰라도 괜찮아요', style: tt.titleSmall),
         const SizedBox(height: 4),

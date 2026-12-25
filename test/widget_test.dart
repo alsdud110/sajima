@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -11,6 +12,7 @@ import 'package:sajima/core/widgets/item_card.dart';
 import 'package:sajima/features/favorites/favorites_controller.dart';
 import 'package:sajima/features/home/recent_items.dart';
 import 'package:sajima/features/onboarding/onboarding_screen.dart';
+import 'package:sajima/features/search/synonyms.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderContainer> _pump(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
@@ -115,6 +117,27 @@ void main() {
     final sp = await SharedPreferences.getInstance();
     expect(sp.getString('favorites.v1'), contains(item.id));
     await tester.pump(const Duration(seconds: 3)); // 스낵바 닫힘
+
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.tap(find.text('주소 복사'));
+    await tester.pump();
+    expect(copied, isNotEmpty);
+    expect(find.text(keepAll('주소를 복사했어요')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  test('자주 찾는 검색어: 드릴 다음에 철 물품, 중복 없음', () {
+    expect(popularSearches(DateTime(2026, 12)).take(3), ['드릴', '제설', '눈삽']);
+    expect(popularSearches(DateTime(2026, 7)).take(4), ['드릴', '그늘막', '구명조끼', '파라솔']);
+    for (final m in [1, 4, 7, 10]) {
+      final w = popularSearches(DateTime(2026, m));
+      expect(w.toSet().length, w.length);
+    }
   });
 
   testWidgets('첫 실행이면 온보딩 3장 → 나중에 정하기로 홈', (tester) async {

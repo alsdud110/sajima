@@ -244,15 +244,16 @@ class _PopularChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = popularSearches();
     return SizedBox(
       height: 56,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(Gap.page, Gap.m, Gap.page, 0),
         scrollDirection: Axis.horizontal,
-        itemCount: popularSearches.length,
+        itemCount: words.length,
         separatorBuilder: (_, _) => const SizedBox(width: Gap.s),
         itemBuilder: (context, i) {
-          final q = popularSearches[i];
+          final q = words[i];
           return ActionChip(
             label: Text(q),
             onPressed: () => context.push(Uri(path: '/search', queryParameters: {'q': q}).toString()),

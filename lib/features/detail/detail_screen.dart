@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -240,16 +241,25 @@ class _Body extends ConsumerWidget {
             padding: const EdgeInsets.only(top: Gap.xs),
             child: Text(keepAll('좌표가 없어 지도와 거리 계산에서는 빠져 있어요'), style: tt.labelSmall),
           ),
-        if (directions != null) ...[
+        if (directions != null || d.address != null) ...[
           const SizedBox(height: Gap.m),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: () => openDirections(context, directions, lat: d.latitude, lng: d.longitude),
-              icon: const Icon(Icons.directions_outlined, size: 18),
-              label: const Text('길찾기'),
-            ),
-          ),
+          Wrap(spacing: Gap.s, runSpacing: Gap.s, children: [
+            if (directions != null)
+              OutlinedButton.icon(
+                onPressed: () => openDirections(context, directions, lat: d.latitude, lng: d.longitude),
+                icon: const Icon(Icons.directions_outlined, size: 18),
+                label: const Text('길찾기'),
+              ),
+            if (d.address != null)
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: d.address!));
+                  if (context.mounted) showAppSnack(context, '주소를 복사했어요');
+                },
+                icon: const Icon(Icons.copy_outlined, size: 18),
+                label: const Text('주소 복사'),
+              ),
+          ]),
         ],
 
         for (final (title, text) in [('물품 소개', d.description), ('이용 시 주의사항', d.caution), ('사용 용도', d.usagePurpose)])
