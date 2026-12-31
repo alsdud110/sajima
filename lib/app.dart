@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.dart';
+import 'core/ui/bottom_banner.dart';
 import 'core/ui/motion.dart';
 import 'core/ui/splash.dart';
 import 'data/models.dart';
@@ -72,6 +73,17 @@ final appRouter = GoRouter(
   errorBuilder: (_, _) => const HomeScreen(),
 );
 
+/// 끝까지 스크롤했을 때 안드로이드 늘어남(stretch)과 iOS 튕김을 모두 끈다.
+class _NoStretch extends MaterialScrollBehavior {
+  const _NoStretch();
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) => child;
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) => const ClampingScrollPhysics();
+}
+
 class SajimaApp extends StatelessWidget {
   const SajimaApp({super.key});
 
@@ -81,6 +93,7 @@ class SajimaApp extends StatelessWidget {
       title: '사지마',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      scrollBehavior: const _NoStretch(),
       routerConfig: appRouter,
       locale: const Locale('ko', 'KR'),
       supportedLocales: const [Locale('ko', 'KR')],
@@ -104,23 +117,27 @@ class _Shell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: [
-            for (final (i, (off, on, label)) in _tabs.indexed)
-              NavigationDestination(
-                // icon·selectedIcon 둘 다 SpringPop이라 상태가 이어져, 선택되는 순간 튀어 오른다
-                icon: SpringPop(active: false, child: Icon(off)),
-                selectedIcon: SpringPop(active: shell.currentIndex == i, child: Icon(on)),
-                label: label,
-              ),
-          ],
+      body: BannerInset(child: shell),
+      // 네 탭이 배너 하나를 같이 쓴다
+      bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+        const BottomBanner(),
+        DecoratedBox(
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+          child: NavigationBar(
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+            destinations: [
+              for (final (i, (off, on, label)) in _tabs.indexed)
+                NavigationDestination(
+                  // icon·selectedIcon 둘 다 SpringPop이라 상태가 이어져, 선택되는 순간 튀어 오른다
+                  icon: SpringPop(active: false, child: Icon(off)),
+                  selectedIcon: SpringPop(active: shell.currentIndex == i, child: Icon(on)),
+                  label: label,
+                ),
+            ],
+          ),
         ),
-      ),
+      ]),
     );
   }
 }

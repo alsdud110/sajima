@@ -40,6 +40,8 @@ flutter build ipa --release --dart-define-from-file=config/app.json        # Tes
 - `lib/core/theme/tokens.dart` — 색·간격·반경·글자 토큰. `app_theme.dart` — Material 테마.
 - `lib/core/ui/motion.dart`, `text_anim.dart` — 모션·텍스트 애니메이션(app-polish 스킬 재료).
 - `lib/features/*` — home, search(동의어 `synonyms.dart`), category, map(`map_pane.dart`: 카카오맵, 키 없으면 flutter_map 타일 지도 + `clustering.dart`), detail, favorites, settings, location, onboarding.
+- `lib/core/ui/bottom_banner.dart` — AdMob 표준 배너(320×50). 탭바 바로 위(네 탭 공용)와 검색·카테고리 목록 아래에만 둔다. 상세(예약 버튼 옆 오클릭)·온보딩에는 넣지 않는다.
+  출시 빌드가 아니면 늘 Google 테스트 광고, 출시 빌드를 직접 눌러 볼 땐 `--dart-define=TEST_ADS=true`. 앱 ID는 AndroidManifest(~9025790699)·Info.plist(~1431205858). 테스트는 `test/flutter_test_config.dart`가 끈다. ATT는 요청하지 않는다.
 - `lib/app.dart` — go_router. 첫 실행이면 `/onboarding`으로 redirect(`OnboardingGate`, prefs `onboarded.v1`).
 - `supabase/migrations/0001~0004`, `supabase/functions/sajima-collect/`(index·eshare·normalize·categorize·plan).
 - `tool/` — `verify_api.mjs`(실제 응답 확인), `fill_cron.mjs`(0003 사본 생성), `screens_test.dart`,
@@ -119,5 +121,6 @@ flutter build ipa --release --dart-define-from-file=config/app.json        # Tes
 - [x] iPhone 17 Pro 실기기 지도 탭 튕김: 넓은 색역(P3)에서 마커 PNG가 16비트라 카카오 SDK가 abort → Info.plist `FLTEnableWideGamut=false`, 빌드 1.0.0(2)
 - [ ] App Store: 심사 연락처 전화번호, 콘텐츠 권한(예), 스크린샷·실기기 녹화 첨부 후 심사 제출(대표)
 - [ ] Play Console: 앱 만들기 선언 체크(대표) → 스토어 등록정보·앱 콘텐츠 설문·내부 테스트 AAB 업로드
+- [ ] 배너 광고(2026-12-31 추가) 출시 전: 처리방침 페이지 푸시, App Store 개인정보·연령 등급의 광고 항목, Play 데이터 보안·광고 ID·광고 포함 선언 변경
 - [ ] iOS 위치기반서비스 신고 여부 확인
 

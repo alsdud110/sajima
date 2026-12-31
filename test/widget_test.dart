@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:sajima/core/ui/bottom_banner.dart';
 import 'package:sajima/app.dart';
 import 'package:sajima/core/ui/keep_all.dart';
 import 'package:sajima/data/models.dart';
@@ -89,6 +90,38 @@ void main() {
     await tester.pump();
     expect(find.text('최근 본 물품'), findsNothing);
     expect(sp.getString('recent_items.v1'), isNull);
+  });
+
+  testWidgets('끝까지 스크롤해도 늘어나거나 튕기지 않는다', (tester) async {
+    await _pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(StretchingOverscrollIndicator), findsNothing);
+    final context = tester.element(find.byType(CustomScrollView));
+    expect(ScrollConfiguration.of(context).getScrollPhysics(context), isA<ClampingScrollPhysics>());
+  });
+
+  testWidgets('배너: 탭바 바로 위와 검색 목록에만 있고, 검색 전·결과 없음·상세에는 없다', (tester) async {
+    await _pump(tester);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(BottomBanner)).bottom, tester.getRect(find.byType(NavigationBar)).top);
+
+    for (final (path, count) in [('/search', 0), ('/search?q=드릴', 1), ('/search?q=없는물건없음', 0)]) {
+      appRouter.go('/');
+      await tester.pumpAndSettle();
+      appRouter.push(Uri.encodeFull(path));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomBanner), findsNWidgets(count), reason: path);
+    }
+    appRouter.go('/');
+    await tester.pumpAndSettle();
+    appRouter.push(Uri.encodeFull('/search?q=드릴'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ItemRow).first);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(BottomBanner), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('검색 결과 없음 상태', (tester) async {

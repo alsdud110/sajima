@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:sajima/core/ui/bottom_banner.dart';
 import 'package:sajima/core/widgets/item_card.dart';
 import 'package:sajima/main.dart' as app;
 
@@ -36,6 +37,7 @@ void main() {
   }
 
   testWidgets('스토어 스크린샷', (t) async {
+    BottomBanner.enabled = false; // 스크린샷에는 광고를 넣지 않는다
     await app.main();
     await wait(t, 4500);
     await shot(t, '06_onboarding');

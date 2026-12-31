@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
 import '../theme/tokens.dart';
+import 'bottom_banner.dart';
 import 'keep_all.dart';
 
 /// 모션 규칙 한 곳에 모음.
@@ -33,7 +34,7 @@ abstract final class Motion {
 OverlayEntry? _snackEntry;
 
 /// 스낵바·토스트 공통 위치: 하단 탭바(68) 바로 위.
-double _aboveTabBar(BuildContext context) => MediaQuery.paddingOf(context).bottom + 84;
+double _aboveTabBar(BuildContext context) => MediaQuery.paddingOf(context).bottom + 84 + BannerInset.of(context);
 OverlayEntry? _toastEntry;
 
 /// 아래에서 올라왔다 짧게 사라지는 스낵바.

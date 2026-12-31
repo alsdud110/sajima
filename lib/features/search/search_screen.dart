@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/ui/keep_all.dart';
+import '../../core/ui/bottom_banner.dart';
 import '../../core/ui/motion.dart';
 import '../../core/ui/text_anim.dart';
 import '../../core/widgets/common.dart';
@@ -177,6 +178,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final sample = ref.watch(isSampleModeProvider);
     final cat = _category == null ? null : AppCategory.of(_category);
     final title = _isCategoryScreen ? cat?.label : null;
+    final hasList = _searched && _error == null && (_loading || _items.isNotEmpty);
 
     return Scaffold(
       appBar: AppBar(
@@ -242,9 +244,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             },
           ),
           const Divider(),
-          Expanded(child: _body(origin)),
+          Expanded(child: hasList ? BannerInset(child: _body(origin)) : _body(origin)),
         ],
       ),
+      // 목록이 있을 때만 광고를 둔다(검색 전·결과 없음·오류 화면에는 넣지 않는다)
+      bottomNavigationBar: hasList ? const SafeArea(top: false, child: BottomBanner()) : null,
     );
   }
 
